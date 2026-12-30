@@ -101,6 +101,7 @@ public sealed partial class MainViewModel
     // running, keeping what was captured so far, and wait for it to come back.
     private async Task DisconnectAsync(EngineState state)
     {
+        CancelCue();
         await RunAsync(async () =>
         {
             if (state == EngineState.Capturing)

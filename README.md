@@ -307,6 +307,8 @@ They are done now:
 - **Skip blank parts** (optional, in Settings). Blank stretches of tape are left out
   and the capture carries on to the next recording. It finishes after 5 minutes of
   blank tape.
+- **From start.** One button on the capture tab rewinds the tape and then captures it
+  from the beginning. Stop gives up while the tape is still rewinding.
 - **Only DV devices are listed.** Webcams and other video sources are left out. A DV
   device is recognised by its FireWire AV/C bus, and if none is found, every device
   is listed.

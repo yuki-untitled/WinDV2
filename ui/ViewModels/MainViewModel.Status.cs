@@ -130,6 +130,7 @@ public sealed partial class MainViewModel
 
     private string StateText(EngineState state, StopReason reason, bool skippingBlank) => state switch
     {
+        EngineState.CapturePaused or EngineState.Finished when IsCueing => "Rewinding the tape to the start...",
         EngineState.CapturePaused => "Live. Press REC to capture.",
         EngineState.Capturing when skippingBlank => "Skipping a blank part of the tape...",
         EngineState.Capturing => "Capturing to disk",

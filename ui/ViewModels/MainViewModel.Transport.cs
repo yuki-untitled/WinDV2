@@ -6,9 +6,10 @@ namespace WinDV.ViewModels;
 // Spec: docs/spec/refactoring.md
 public sealed partial class MainViewModel
 {
-    private bool CanUseDeckButtons() => !IsBusy && (IsRecordTool || CanControlDeck);
-    private bool CanWind() => !IsBusy && IsCaptureTool && CanControlDeck;
-    private bool CanRec() => !IsBusy && IsCaptureTool && IsLive;
+    private bool CanUseDeckButtons() => !IsBusy && !IsCueing && (IsRecordTool || CanControlDeck);
+    private bool CanStop() => IsCueing || CanUseDeckButtons(); // Stop also gives up on a rewind
+    private bool CanWind() => !IsBusy && !IsCueing && IsCaptureTool && CanControlDeck;
+    private bool CanRec() => !IsBusy && !IsCueing && IsCaptureTool && IsLive;
 
     [RelayCommand(CanExecute = nameof(CanUseDeckButtons))]
     private Task PlayAsync() => RunAsync(async () =>
@@ -54,8 +55,14 @@ public sealed partial class MainViewModel
         }
     });
 
-    [RelayCommand(CanExecute = nameof(CanUseDeckButtons))]
-    private Task StopAsync() => RunAsync(async () =>
+    [RelayCommand(CanExecute = nameof(CanStop))]
+    private Task StopAsync()
+    {
+        CancelCue(); // first, so a rewind in progress doesn't carry on into a capture
+        return StopPipelineAsync();
+    }
+
+    private Task StopPipelineAsync() => RunAsync(async () =>
     {
         if (IsCaptureTool)
         {

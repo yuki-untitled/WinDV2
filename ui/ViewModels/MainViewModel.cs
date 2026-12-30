@@ -74,7 +74,7 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsCaptureTool), nameof(IsRecordTool))]
     [NotifyCanExecuteChangedFor(nameof(PlayCommand), nameof(PauseCommand), nameof(StopCommand),
-        nameof(FastForwardCommand), nameof(RewindCommand), nameof(RecCommand))]
+        nameof(FastForwardCommand), nameof(RewindCommand), nameof(RecCommand), nameof(CaptureFromStartCommand))]
     public partial Tool SelectedTool { get; set; }
 
     [ObservableProperty] public partial string CaptureDevice { get; set; }
@@ -92,7 +92,9 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty] public partial double FileFrameFill { get; set; }
     [ObservableProperty] public partial string FileFrameText { get; set; }
 
-    [ObservableProperty] public partial bool IsCapturing { get; set; }
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CaptureFromStartCommand))]
+    public partial bool IsCapturing { get; set; }
     [ObservableProperty] public partial bool IsRecordingToTape { get; set; }
     [ObservableProperty] public partial bool IsPlaying { get; set; }
     [ObservableProperty] public partial bool IsPaused { get; set; }
@@ -103,16 +105,16 @@ public sealed partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(PlayCommand), nameof(PauseCommand), nameof(StopCommand),
-        nameof(FastForwardCommand), nameof(RewindCommand), nameof(RecCommand))]
+        nameof(FastForwardCommand), nameof(RewindCommand), nameof(RecCommand), nameof(CaptureFromStartCommand))]
     public partial bool IsBusy { get; set; }
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(PlayCommand), nameof(PauseCommand), nameof(StopCommand),
-        nameof(FastForwardCommand), nameof(RewindCommand), nameof(RecCommand))]
+        nameof(FastForwardCommand), nameof(RewindCommand), nameof(RecCommand), nameof(CaptureFromStartCommand))]
     public partial bool CanControlDeck { get; set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(RecCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RecCommand), nameof(CaptureFromStartCommand))]
     public partial bool IsLive { get; set; }
 
     /// <summary>A pipeline is running, so the preview window has something to show.</summary>

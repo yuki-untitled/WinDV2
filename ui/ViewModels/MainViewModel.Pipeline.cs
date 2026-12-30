@@ -49,9 +49,10 @@ public sealed partial class MainViewModel
             return;
         }
 
+        bool winding = CancelCue();
         try
         {
-            if (IsCaptureTool && CanControlDeck && _settings.DeckControl)
+            if (winding || (IsCaptureTool && CanControlDeck && _settings.DeckControl))
             {
                 await _engine.TransportAsync(DeckCommand.Stop);
             }
@@ -70,6 +71,11 @@ public sealed partial class MainViewModel
     {
         _exitOnFinish = false;
         _waitingForDevice = false;
+        if (CancelCue())
+        {
+            // Another tool or device, or an error: don't leave the tape winding.
+            await Engine.TransportAsync(DeckCommand.Stop);
+        }
         if (IsCaptureTool)
         {
             StatusText = "Connecting to the camcorder...";
