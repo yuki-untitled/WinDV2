@@ -20,8 +20,8 @@ public sealed partial class MainWindow
             // Keep the explicit List<string>: with a collection expression the Native AOT
             // build throws here (https://github.com/microsoft/CsWinRT/issues/1998).
             picker.FileTypeChoices.Add(Strings.AviVideo, new List<string> { ".avi" });
-            string name = Path.GetFileName(CapturePath.BaseFor(ViewModel.CaptureFile));
-            picker.SuggestedFileName = name.Length > 0 ? name : "capture";
+            // Spec: docs/spec/default-filename.md
+            picker.SuggestedFileName = CapturePath.SuggestedName(ViewModel.CaptureFile);
             InitializeWithWindow.Initialize(picker, _hwnd);
 
             StorageFile? file = await picker.PickSaveFileAsync();
@@ -33,7 +33,7 @@ public sealed partial class MainWindow
             // The picker creates an empty placeholder file; captures get their own names.
             await DeletePlaceholderAsync(file);
             TrySetWorkingDirectory(Path.GetDirectoryName(file.Path) ?? ".");
-            ViewModel.CaptureFile = DvEngine.CaptureBase(file.Path);
+            ViewModel.CaptureFile = CapturePath.FromPicked(file.Path);
         }
         catch (Exception ex)
         {

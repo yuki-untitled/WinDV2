@@ -1,3 +1,5 @@
+using WinDV.Interop;
+
 namespace WinDV.Services;
 
 // Spec: docs/spec/default-filename.md
@@ -18,6 +20,27 @@ internal static class CapturePath
         }
 
         return Directory.Exists(text) ? AsFolder(text) : text;
+    }
+
+    /// <summary>
+    /// The name Browse starts with. A save dialog won't accept an empty one, so
+    /// "no name" is offered as a marker; "capture" is what Browse used to fill in.
+    /// </summary>
+    public static string SuggestedName(string saveTo)
+    {
+        string name = Path.GetFileName(BaseFor(saveTo));
+        return name.Length == 0 || name.Equals("capture", StringComparison.OrdinalIgnoreCase)
+            ? Strings.DateName
+            : name;
+    }
+
+    /// <summary>What "Save to" becomes for the file chosen in Browse.</summary>
+    public static string FromPicked(string file)
+    {
+        string chosen = DvEngine.CaptureBase(file);
+        return Path.GetFileName(chosen) == Strings.DateName
+            ? AsFolder(Path.GetDirectoryName(chosen) ?? ".") // the marker was kept: just the folder
+            : chosen;
     }
 
     private static string VideosFolder()

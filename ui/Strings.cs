@@ -69,6 +69,8 @@ public static class Strings
     public static string SaveToPlaceholder => Pick(
         @"Folder and name, e.g. D:\Video\Holiday. Empty: your Videos folder, named by date",
         @"空欄なら「ビデオ」に日時の名前で保存。指定する場合の例: D:\Video\旅行");
+    // Offered by Browse for "name the files by date"; see CapturePath.
+    public static string DateName => Pick("(date)", "(日時)");
     public static string Browse => Pick("Browse...", "参照...");
     public static string AviFiles => Pick("AVI files", "AVI ファイル");
     public static string AviFilesPlaceholder => Pick(
