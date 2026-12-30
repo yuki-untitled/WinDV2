@@ -66,12 +66,23 @@ public sealed partial class MainViewModel
         // Update _lastState first: AnnounceStop -> ShowMessage calls back in here.
         bool justFinished = s.State == EngineState.Finished && _lastState != EngineState.Finished;
         _lastState = s.State;
+        if (s.State == EngineState.Capturing)
+        {
+            _rewoundAfterCapture = false;
+        }
         if (justFinished)
         {
+            // Started before the notice, which comes back in here: an -exit run
+            // must see that there is still a rewind to send.
+            if (ShouldRewindAfter(s.StopReason))
+            {
+                _ = RewindAfterCaptureAsync();
+            }
+
             AnnounceStop(s.StopReason);
         }
 
-        if (s.State == EngineState.Finished && _exitOnFinish)
+        if (s.State == EngineState.Finished && _exitOnFinish && !IsCueing)
         {
             _exitOnFinish = false;
             CloseRequested?.Invoke(this, EventArgs.Empty);
@@ -83,9 +94,9 @@ public sealed partial class MainViewModel
     // (s.Time is a REFERENCE_TIME in 100 ns units, i.e. exactly a TimeSpan tick).
     private void UpdateFileFrameProgress(EngineStatus s)
     {
-        // With a chapter list the file isn't split, so there is no limit to approach.
+        // With a chapter list or one file a day, the frame limit doesn't apply.
         if (s.State != EngineState.Capturing || s.FileFrameCount < 0 || _settings.MaxAviFrames <= 0 ||
-            _settings.ChapterList)
+            _settings.ChapterList || _settings.SplitByDay)
         {
             FileFrameFill = 0;
             FileFrameText = "";

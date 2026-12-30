@@ -52,6 +52,10 @@ public sealed class SettingsStore
     public bool SkipBlankParts { get; set; }
     /// <summary>One file per capture, with its scenes in a chapter list (docs/spec/chapters.md).</summary>
     public bool ChapterList { get; set; }
+    /// <summary>One file per recording date (docs/spec/split-by-day.md).</summary>
+    public bool SplitByDay { get; set; }
+    /// <summary>Rewind when a capture ends at the end of the tape (docs/spec/rewind-after-capture.md).</summary>
+    public bool RewindAfterCapture { get; set; }
 
     // Record
     public string RecordDevice { get; set; } = DefaultDevice;
@@ -106,6 +110,8 @@ public sealed class SettingsStore
         settings.SignalLossSeconds = Math.Clamp(GetInt(capture, "StopOnSignalLoss", 0), 0, 3600);
         settings.SkipBlankParts = GetInt(capture, "SkipBlankParts", 0) > 0;
         settings.ChapterList = GetInt(capture, "ChapterList", 0) > 0;
+        settings.SplitByDay = GetInt(capture, "SplitByDay", 0) > 0;
+        settings.RewindAfterCapture = GetInt(capture, "RewindAfterCapture", 0) > 0;
 
         settings.RecordDevice = GetString(record, "DVDevice", DefaultDevice);
         settings.RecordFile = GetString(record, "File", "");
@@ -151,6 +157,8 @@ public sealed class SettingsStore
             SetInt(capture, "StopOnSignalLoss", SignalLossSeconds);
             SetInt(capture, "SkipBlankParts", SkipBlankParts ? 1 : 0);
             SetInt(capture, "ChapterList", ChapterList ? 1 : 0);
+            SetInt(capture, "SplitByDay", SplitByDay ? 1 : 0);
+            SetInt(capture, "RewindAfterCapture", RewindAfterCapture ? 1 : 0);
         }
         using (RegistryKey record = root.CreateSubKey("Record"))
         {

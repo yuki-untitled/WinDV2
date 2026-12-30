@@ -116,6 +116,15 @@ public static class Strings
         "below) in a .chapters.txt file next to it, for FFmpeg to add as chapters.",
         "1 回の取り込みを 1 つのファイルにして、撮影日時が飛んだ位置(下の秒数を超えた場合)を、" +
         "横の .chapters.txt に書き出します。FFmpeg でチャプターとして取り込めます。");
+    public static string SplitFiles => Pick("Split files", "ファイルの分け方");
+    public static string SplitByScene => Pick("At each scene (time jump or frame limit)", "場面ごと (日時の飛び・最大コマ数)");
+    public static string SplitByDay => Pick("One file per recording day", "撮影日ごと");
+    public static string RewindAfter => Pick("Rewind when the capture finishes", "取り込みが終わったら巻き戻す");
+    public static string RewindAfterHelp => Pick(
+        "When a capture ends by itself at the end of the tape, stops the tape and rewinds it. Needs \"Stop when " +
+        "the signal ends\" or \"Skip blank parts\" to be on.",
+        "テープの終わりで取り込みが自動的に終了したら、テープを停止して巻き戻します。「信号が終わったら停止する」か" +
+        "「無録画部分を飛ばして取り込みを続ける」をオンにしてください。");
     public static string TimeJump => Pick("New file on a time jump of (s)", "区切りとみなす日時の飛び(秒)");
     public static string TimeJumpTip => Pick(
         "Start a new file when the camcorder's recording time jumps (a new scene). 0 turns this off.",
@@ -304,6 +313,8 @@ public static class Strings
     public static string TapeDidNotRewind => Pick(
         "The tape didn't finish rewinding, so the capture wasn't started.",
         "テープの巻き戻しが終わらないため、取り込みを開始しませんでした。");
+    public static string TapeNotRewound =>
+        Pick("The tape didn't stop, so it wasn't rewound.", "テープが停止しないため、巻き戻しませんでした。");
     public static string EngineNotRunning => Pick("The DV engine is not running.", "DV エンジンが動いていません。");
     public static string EngineCannotStart => Pick("Can't start the DV engine.", "DV エンジンを起動できません。");
 

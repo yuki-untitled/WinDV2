@@ -108,6 +108,7 @@ internal struct NativeOptions
     public int PreviewMuted;
     public int SkipBlankParts;
     public int ChapterList;
+    public int SplitByDay;
 }
 
 [StructLayout(LayoutKind.Sequential)]

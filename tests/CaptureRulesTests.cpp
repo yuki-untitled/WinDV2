@@ -58,3 +58,21 @@ TEST_CASE("A capture length of zero never ends the capture")
 	CHECK_FALSE(ReachedCaptureLength(99, 100));
 	CHECK(ReachedCaptureLength(100, 100));
 }
+
+// Spec: docs/spec/split-by-day.md
+TEST_CASE("Only a change of recording date is another day")
+{
+	std::tm noon{};
+	noon.tm_year = 105;
+	noon.tm_mon = 7;
+	noon.tm_mday = 14;
+	noon.tm_hour = 12;
+	noon.tm_isdst = -1;
+	const std::time_t start = std::mktime(&noon);
+	constexpr std::time_t kHour = 3600;
+	CHECK_FALSE(windv::IsOtherRecordingDay(start, start + 11 * kHour));
+	CHECK(windv::IsOtherRecordingDay(start, start + 13 * kHour)); // past midnight
+	CHECK(windv::IsOtherRecordingDay(start, start - 24 * kHour)); // an older recording further on
+	CHECK_FALSE(windv::IsOtherRecordingDay(start, 0));
+	CHECK_FALSE(windv::IsOtherRecordingDay(0, start));
+}

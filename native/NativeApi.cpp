@@ -296,6 +296,7 @@ WINDV_API void WINDV_CALL windv_set_options(windv_handle engine, const windv_opt
 	e.m_previewMuted = options->previewMuted != 0;
 	e.m_skipBlankParts = options->skipBlankParts != 0;
 	e.m_chapterList = options->chapterList != 0;
+	e.m_splitByDay = options->splitByDay != 0;
 }
 
 WINDV_API void WINDV_CALL windv_get_status(windv_handle engine, windv_status* status)

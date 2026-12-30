@@ -62,6 +62,9 @@ public:
 	// Capture: keep one file per capture and write its scenes to a chapter list,
 	// instead of splitting on scene changes and length.
 	std::atomic<bool> m_chapterList{false};
+	// Capture: a new file when the recording date changes, instead of at scene
+	// changes and at the maximum length.
+	std::atomic<bool> m_splitByDay{false};
 
 	// The window the preview is drawn into; takes effect at the next Build*().
 	void SetPreviewWindow(HWND hWnd) { m_previewWnd = hWnd; }

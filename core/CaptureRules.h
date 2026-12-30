@@ -3,6 +3,8 @@
 // Spec: docs/spec/refactoring.md
 #pragma once
 
+#include "TimeFormat.h"
+
 #include <cstdint>
 #include <ctime>
 
@@ -48,6 +50,14 @@ private:
 inline bool ShouldStartNewFile(long framesInFile, long maxFrames, std::time_t jump, int threshold)
 {
 	return framesInFile >= maxFrames || (threshold > 0 && jump > threshold);
+}
+
+// Whether time is on another local day than the file's recording date. A time
+// that isn't known (0) is never another day.
+// Spec: docs/spec/split-by-day.md
+inline bool IsOtherRecordingDay(std::time_t fileTime, std::time_t time)
+{
+	return fileTime > 0 && time > 0 && FormatTime(L"%Y%m%d", fileTime) != FormatTime(L"%Y%m%d", time);
 }
 
 // Keeps every Nth frame, starting with the first one (index 0).

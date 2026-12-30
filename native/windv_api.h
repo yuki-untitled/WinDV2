@@ -115,6 +115,7 @@ typedef struct windv_options {
 	int32_t previewMuted;           /* preview: mute the audio */
 	int32_t skipBlankParts;         /* capture: leave blank tape out and carry on */
 	int32_t chapterList;            /* capture: one file, with its scenes in a chapter list */
+	int32_t splitByDay;             /* capture: one file per recording date */
 } windv_options;
 
 /* Same values as DVEngine::StopReason. */

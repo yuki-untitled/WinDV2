@@ -51,6 +51,12 @@
                                        Text="{x:Bind local:Strings.ChapterListHelp}" />
                         </StackPanel>
 
+                        <RadioButtons x:Name="SplitButtons" Header="{x:Bind local:Strings.SplitFiles}"
+                                      SelectionChanged="SplitButtons_SelectionChanged">
+                            <RadioButton Content="{x:Bind local:Strings.SplitByScene}" />
+                            <RadioButton Content="{x:Bind local:Strings.SplitByDay}" />
+                        </RadioButtons>
+
                         <Grid ColumnSpacing="16" RowSpacing="4">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -96,6 +102,15 @@
                             <TextBlock TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                        Text="{x:Bind local:Strings.SkipBlankHelp}" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <ToggleSwitch x:Name="RewindAfterSwitch"
+                                          OnContent="{x:Bind local:Strings.On}" OffContent="{x:Bind local:Strings.Off}"
+                                          Header="{x:Bind local:Strings.RewindAfter}" />
+                            <TextBlock TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Text="{x:Bind local:Strings.RewindAfterHelp}" />
                         </StackPanel>
 
                         <Grid ColumnSpacing="16">

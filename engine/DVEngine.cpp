@@ -411,8 +411,11 @@ void DVEngine::CaptureLoop()
 
 			// Spec: docs/spec/chapters.md
 			// A file with a chapter list is never split: its scenes go in the list.
+			// Spec: docs/spec/split-by-day.md
 			if (m_aviWriter && !m_aviWriter->m_chapters &&
-			    windv::ShouldStartNewFile(m_fileFrameCount, m_maxAVIFrames, time.jump, m_discontinuityThreshold)) {
+			    (m_splitByDay ? windv::IsOtherRecordingDay(m_aviWriter->m_dvTime, dvTime)
+			                  : windv::ShouldStartNewFile(m_fileFrameCount, m_maxAVIFrames, time.jump,
+			                                              m_discontinuityThreshold))) {
 				FinishWriter();
 			}
 			if (!m_aviWriter) {

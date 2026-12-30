@@ -50,7 +50,9 @@ public sealed partial class SettingsView : UserControl
         SignalLossBox.IsEnabled = SignalLossSwitch.IsOn;
         SkipBlankSwitch.IsOn = settings.SkipBlankParts;
         ChapterListSwitch.IsOn = settings.ChapterList;
-        MaxFramesBox.IsEnabled = !settings.ChapterList;
+        SplitButtons.SelectedIndex = settings.SplitByDay ? 1 : 0;
+        UpdateSplitControls();
+        RewindAfterSwitch.IsOn = settings.RewindAfterCapture;
 
         DateFormatBox.Items.Clear();
         DateFormatBox.Items.Add(settings.DateTimeFormat);
@@ -121,8 +123,16 @@ public sealed partial class SettingsView : UserControl
     private void SignalLossSwitch_Toggled(object sender, RoutedEventArgs e) =>
         SignalLossBox.IsEnabled = SignalLossSwitch.IsOn;
 
-    private void ChapterListSwitch_Toggled(object sender, RoutedEventArgs e) =>
-        MaxFramesBox.IsEnabled = !ChapterListSwitch.IsOn;
+    private void ChapterListSwitch_Toggled(object sender, RoutedEventArgs e) => UpdateSplitControls();
+
+    private void SplitButtons_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateSplitControls();
+
+    // A chapter list means one file; one file a day has no length limit.
+    private void UpdateSplitControls()
+    {
+        SplitButtons.IsEnabled = !ChapterListSwitch.IsOn;
+        MaxFramesBox.IsEnabled = !ChapterListSwitch.IsOn && SplitButtons.SelectedIndex != 1;
+    }
 
     private void MaxFramesBox_ValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args) =>
         UpdateMaxFramesEstimate();
@@ -199,6 +209,8 @@ public sealed partial class SettingsView : UserControl
             : 0;
         _settings.SkipBlankParts = SkipBlankSwitch.IsOn;
         _settings.ChapterList = ChapterListSwitch.IsOn;
+        _settings.SplitByDay = SplitButtons.SelectedIndex == 1;
+        _settings.RewindAfterCapture = RewindAfterSwitch.IsOn;
         _settings.UseDateTimeFormat(format);
         _settings.SuffixDigits = Math.Max(DigitsBox.SelectedIndex, 0);
         _settings.AviPrefix = PrefixBox.Text.Trim();

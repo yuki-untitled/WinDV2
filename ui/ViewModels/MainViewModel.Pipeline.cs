@@ -51,9 +51,12 @@ public sealed partial class MainViewModel
         }
 
         bool winding = CancelCue();
+        // A rewind started after a capture carries on after WinDV has gone.
+        bool leaveRewinding = _rewoundAfterCapture &&
+            _engine.GetStatus().DeckMode is DeckMode.Rewind or DeckMode.Stopped;
         try
         {
-            if (winding || (IsCaptureTool && CanControlDeck && _settings.DeckControl))
+            if (winding || (!leaveRewinding && IsCaptureTool && CanControlDeck && _settings.DeckControl))
             {
                 await _engine.TransportAsync(DeckCommand.Stop);
             }
@@ -158,7 +161,8 @@ public sealed partial class MainViewModel
             PreviewVolume,
             PreviewMuted,
             _settings.SkipBlankParts,
-            _settings.ChapterList));
+            _settings.ChapterList,
+            _settings.SplitByDay));
     }
 
     /// <summary>
