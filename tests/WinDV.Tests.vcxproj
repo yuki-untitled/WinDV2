@@ -98,6 +98,7 @@
     <ClCompile Include="CommandLineTests.cpp" />
     <ClCompile Include="DVTimecodeTests.cpp" />
     <ClCompile Include="FrameQueueTests.cpp" />
+    <ClCompile Include="FreezeDetectionTests.cpp" />
     <ClCompile Include="TimeFormatTests.cpp" />
     <ClCompile Include="TransportLogicTests.cpp" />
   </ItemGroup>

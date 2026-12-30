@@ -17,4 +17,9 @@ inline constexpr std::size_t kDVFrameSizeNTSC = 120000; // 10 DIF sequences
 // full DV frame, the packs are missing, or they hold invalid BCD values.
 std::optional<std::time_t> GetDVRecordingTime(std::span<const std::uint8_t> frame);
 
+// Returns the tape's title timecode (SSYB pack 0x13) as a value that changes
+// with every position on the tape - not a frame count - or nullopt when the
+// frame is not a full DV frame or holds no valid timecode.
+std::optional<std::uint32_t> GetDVTapeTimecode(std::span<const std::uint8_t> frame);
+
 } // namespace windv

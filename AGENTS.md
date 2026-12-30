@@ -123,7 +123,7 @@ If a VS install is needed: `vs_installer.exe ... --passive` fails with **exit co
   capture file numbering and base names (`CaptureNaming`), safe `strftime`
   (`TimeFormat`), argv parsing (`CommandLine`), the `FrameQueue` ring buffer and the
   VCR button logic (`TransportLogic`) and the per-frame capture decisions
-  (`CaptureRules`). Anything testable without hardware belongs here,
+  (`CaptureRules`) and frozen-picture detection (`FreezeDetection`). Anything testable without hardware belongs here,
   with tests in `tests/`.
 - `engine/` (**WinDVEngine**) is the DirectShow engine: Win32 + ATL, **no MFC** (use
   `std::wstring`, not `CString`). Every file includes `DShowBase.h` first (it is the
@@ -209,7 +209,7 @@ in a `CComPtr<CMyFilter>`. The pattern is a raw typed pointer plus a
   violation in ntdll a few seconds later. `GetVideoDeviceList` identifies DV devices
   from the property bag's `DevicePath` (`\\?\avc#...`, `windv::IsDVDevicePath`),
   without opening them.
-- Capture stops on its own with a `StopReason` (duration, signal lost, disk full), and
+- Capture stops on its own with a `StopReason` (duration, signal lost, disk full, picture frozen), and
   the UI explains why. Free-space and signal-loss rules live in
   `core/CaptureGuards`. The capture loop polls with `FrameQueue::GetFor(250 ms)` so it
   notices a missing signal. The camcorder keeps sending frames while paused and stops

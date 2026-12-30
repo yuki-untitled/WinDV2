@@ -60,6 +60,7 @@ public enum StopReason
     EndOfFiles = 2,
     SignalLost = 3,
     DiskFull = 4,
+    PictureFrozen = 5,
 }
 
 internal enum NativeEvent

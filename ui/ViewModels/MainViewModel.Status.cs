@@ -15,6 +15,12 @@ public sealed partial class MainViewModel
                 ShowMessage("Capture finished", $"No video arrived for {_settings.SignalLossSeconds} seconds " +
                     "(end of the tape?), so the capture was stopped and the file saved.", InfoBarSeverity.Informational);
                 break;
+            case StopReason.PictureFrozen: // Spec: docs/spec/tape-end-freeze.md
+                ShowMessage("Capture finished",
+                    $"The picture stayed frozen for {_settings.SignalLossSeconds} seconds (end of the tape?), so " +
+                    "the capture was stopped and the file saved without the frozen part.",
+                    InfoBarSeverity.Informational);
+                break;
             case StopReason.DiskFull:
                 ShowMessage("Capture stopped: the disk is almost full",
                     "The capture was stopped and the file saved before the disk filled up. Free up some space, " +
@@ -133,6 +139,7 @@ public sealed partial class MainViewModel
             StopReason.EndOfFiles => "Finished: all files recorded to tape",
             StopReason.SignalLost => "Finished: the signal ended",
             StopReason.DiskFull => "Stopped: the disk is almost full",
+            StopReason.PictureFrozen => "Finished: the picture froze",
             _ => "Finished",
         },
         _ when !IsCaptureTool => "Choose AVI files, then press Play to record them to tape.",

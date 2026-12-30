@@ -72,7 +72,7 @@
                             </StackPanel>
                             <TextBlock TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                       Text="Finishes the capture on its own when no video has arrived for this long, for example at the end of the recorded part of a tape. Leave it off if your tapes have blank gaps between recordings." />
+                                       Text="Finishes the capture on its own when no video has arrived, or the picture has stayed frozen, for this long, for example at the end of the recorded part of a tape. Frozen frames are left out of the file. Leave it off if your tapes have blank gaps between recordings." />
                         </StackPanel>
 
                         <Grid ColumnSpacing="16">

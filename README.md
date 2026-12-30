@@ -300,9 +300,10 @@ They are done now:
   DV fit. REC refuses to start with less than 256 MB free. A running capture stops
   itself at that reserve, with the file finished properly.
 - **End-of-signal auto-stop** (optional, in Settings). When no video arrives for N
-  seconds, for example at the end of the recorded part of a tape, the capture
-  finishes by itself. It only triggers after video has arrived, so starting REC
-  before the tape rolls is safe.
+  seconds, or the picture stays frozen that long, for example at the end of the
+  recorded part of a tape, the capture finishes by itself. Frozen frames are left
+  out of the file. It only triggers after a moving picture has arrived, so starting
+  REC before the tape rolls is safe.
 - **Only DV devices are listed.** Webcams and other video sources are left out. A DV
   device is recognised by its FireWire AV/C bus, and if none is found, every device
   is listed.

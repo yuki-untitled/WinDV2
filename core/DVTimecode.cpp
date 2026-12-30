@@ -99,4 +99,25 @@ std::optional<std::time_t> GetDVRecordingTime(std::span<const std::uint8_t> fram
 	return result;
 }
 
+std::optional<std::uint32_t> GetDVTapeTimecode(std::span<const std::uint8_t> frame)
+{
+	if (frame.size() != kDVFrameSizePAL && frame.size() != kDVFrameSizeNTSC) {
+		return std::nullopt;
+	}
+
+	const auto pack = FindSSYBPack(frame, 0x13);
+	if (!pack) {
+		return std::nullopt;
+	}
+
+	const int frames = DecodeBCD((*pack)[1], 0x3);
+	const int sec = DecodeBCD((*pack)[2], 0x7);
+	const int min = DecodeBCD((*pack)[3], 0x7);
+	const int hour = DecodeBCD((*pack)[4], 0x3);
+	if (frames < 0 || sec < 0 || min < 0 || hour < 0) {
+		return std::nullopt;
+	}
+	return static_cast<std::uint32_t>(((hour * 100 + min) * 100 + sec) * 100 + frames);
+}
+
 } // namespace windv

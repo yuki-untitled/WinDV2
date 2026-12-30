@@ -90,6 +90,7 @@
     <ClCompile Include="CaptureNaming.cpp" />
     <ClCompile Include="CommandLine.cpp" />
     <ClCompile Include="DVTimecode.cpp" />
+    <ClCompile Include="FreezeDetection.cpp" />
     <ClCompile Include="FrameQueue.cpp" />
     <ClCompile Include="TimeFormat.cpp" />
     <ClCompile Include="TransportLogic.cpp" />
@@ -100,6 +101,7 @@
     <ClInclude Include="CaptureRules.h" />
     <ClInclude Include="CommandLine.h" />
     <ClInclude Include="DVTimecode.h" />
+    <ClInclude Include="FreezeDetection.h" />
     <ClInclude Include="FrameQueue.h" />
     <ClInclude Include="TimeFormat.h" />
     <ClInclude Include="TransportLogic.h" />

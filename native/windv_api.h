@@ -117,10 +117,11 @@ typedef struct windv_options {
 /* Same values as DVEngine::StopReason. */
 typedef enum windv_stop_reason {
 	WINDV_STOP_NONE = 0,
-	WINDV_STOP_DURATION = 1,     /* capture reached the requested duration */
-	WINDV_STOP_END_OF_FILES = 2, /* record: all files sent to tape */
-	WINDV_STOP_SIGNAL_LOST = 3,  /* capture: no DV signal for signalLossSeconds */
-	WINDV_STOP_DISK_FULL = 4,    /* capture: disk nearly full; the file was finished */
+	WINDV_STOP_DURATION = 1,       /* capture reached the requested duration */
+	WINDV_STOP_END_OF_FILES = 2,   /* record: all files sent to tape */
+	WINDV_STOP_SIGNAL_LOST = 3,    /* capture: no DV signal for signalLossSeconds */
+	WINDV_STOP_DISK_FULL = 4,      /* capture: disk nearly full; the file was finished */
+	WINDV_STOP_PICTURE_FROZEN = 5, /* capture: the picture stayed frozen for signalLossSeconds */
 } windv_stop_reason;
 
 typedef enum windv_command_mode {

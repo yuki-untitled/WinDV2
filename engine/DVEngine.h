@@ -35,7 +35,7 @@ class DVEngine : private CFrameHandler {
 public:
 	enum State { Idle, RecordPaused, Recording, CapturePaused, Capturing, Finished };
 	// Why the pipeline reached Finished on its own.
-	enum class StopReason { None, Duration, EndOfFiles, SignalLost, DiskFull };
+	enum class StopReason { None, Duration, EndOfFiles, SignalLost, DiskFull, PictureFrozen };
 
 	explicit DVEngine(DVEngineEvents* events);
 	~DVEngine() override;
@@ -53,7 +53,8 @@ public:
 	std::atomic<int> m_previewVolume{100};
 	std::atomic<bool> m_previewMuted{false};
 	// Capture: stop (and finish the file) after this many seconds without a DV
-	// signal, e.g. at the end of the tape. 0 keeps waiting.
+	// signal, e.g. at the end of the tape. 0 keeps waiting. The same setting
+	// leaves frozen frames out and stops after a freeze this long.
 	std::atomic<int> m_signalLossSeconds{0};
 
 	// The window the preview is drawn into; takes effect at the next Build*().

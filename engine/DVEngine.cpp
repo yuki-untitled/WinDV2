@@ -11,6 +11,7 @@
 #include "DShowError.h"
 #include "DVDevice.h"
 #include "DVTimecode.h"
+#include "FreezeDetection.h"
 #include "Monitor.h"
 
 namespace {
@@ -20,6 +21,7 @@ constexpr std::size_t kQueueFrames = 100;
 constexpr std::chrono::milliseconds kSignalPoll{250};
 // Free space is checked about once a second of video.
 constexpr int kDiskCheckFrames = 25;
+constexpr REFERENCE_TIME kTicksPerSecond = 10'000'000;
 
 // Free bytes available to this user where a capture with this base name goes,
 // or nullopt if that can't be found out (the capture then just carries on).
@@ -333,6 +335,9 @@ void DVEngine::CaptureLoop()
 	windv::SignalWatch signal;
 	std::wstring captureFile;
 	int framesSinceDiskCheck = 0;
+	// Spec: docs/spec/tape-end-freeze.md
+	windv::FrozenFrameDetector frozenFrames;
+	windv::FreezeCut freezeCut;
 
 	while (m_state != Idle) {
 		// Wake up regularly even without frames, to notice the signal is gone.
@@ -368,6 +373,8 @@ void DVEngine::CaptureLoop()
 		if (time.changed) {
 			NotifyTimeChange(dvTime);
 		}
+		// Every frame, so the first one of a capture has one to compare with.
+		const bool frozen = frozenFrames.Next(frame->data);
 
 		// Only preview while the queue is draining comfortably.
 		if (m_monitor && m_queue->Load() < m_queue->Capacity() / 2) {
@@ -385,6 +392,17 @@ void DVEngine::CaptureLoop()
 		}
 
 		if (m_state == Capturing) {
+			m_dropped = m_dvInput->GetDroppedFrames() - dropped;
+			const REFERENCE_TIME freezeLimit = (std::max)(m_signalLossSeconds.load(), 0) * kTicksPerSecond;
+			const auto action = freezeCut.Next(frozen, frame->duration, freezeLimit);
+			if (action == windv::FreezeCut::Action::Stop) {
+				FinishWriter();
+				FinishOnItsOwn(Capturing, StopReason::PictureFrozen);
+			}
+			if (action != windv::FreezeCut::Action::Write) {
+				continue; // a frozen frame: not written, and not counted
+			}
+
 			if (m_aviWriter &&
 			    windv::ShouldStartNewFile(m_fileFrameCount, m_maxAVIFrames, time.jump, m_discontinuityThreshold)) {
 				FinishWriter();
@@ -416,8 +434,8 @@ void DVEngine::CaptureLoop()
 				m_captureTime = 0;
 				FinishOnItsOwn(Capturing, StopReason::Duration);
 			}
-			m_dropped = m_dvInput->GetDroppedFrames() - dropped;
 		} else {
+			freezeCut.Reset();
 			FinishWriter();
 			dropped = m_dvInput->GetDroppedFrames();
 			if (m_state != Finished) {
