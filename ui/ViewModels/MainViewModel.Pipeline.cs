@@ -1,4 +1,5 @@
 using WinDV.Interop;
+using WinDV.Services;
 
 namespace WinDV.ViewModels;
 
@@ -110,11 +111,7 @@ public sealed partial class MainViewModel
 
     private async Task StartCaptureAsync(long duration)
     {
-        string fileBase = CaptureFile.Trim();
-        if (fileBase.Length == 0)
-        {
-            throw new EngineException(Strings.ChooseSaveTo);
-        }
+        string fileBase = CapturePath.BaseFor(CaptureFile); // Spec: docs/spec/default-filename.md
 
         if (_settings.DeckControl && CanControlDeckNow() && !IsTapeMoving())
         {

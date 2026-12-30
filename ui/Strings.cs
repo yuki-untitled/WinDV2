@@ -67,8 +67,8 @@ public static class Strings
     public static string RefreshDevices => Pick("Refresh devices", "機器の一覧を更新");
     public static string SaveTo => Pick("Save to", "保存先");
     public static string SaveToPlaceholder => Pick(
-        @"Folder and name for captured files, e.g. D:\Video\Holiday",
-        @"取り込むファイルのフォルダーと名前(例: D:\Video\旅行)");
+        @"Folder and name, e.g. D:\Video\Holiday. Empty: your Videos folder, named by date",
+        @"空欄なら「ビデオ」に日時の名前で保存。指定する場合の例: D:\Video\旅行");
     public static string Browse => Pick("Browse...", "参照...");
     public static string AviFiles => Pick("AVI files", "AVI ファイル");
     public static string AviFilesPlaceholder => Pick(
@@ -296,8 +296,6 @@ public static class Strings
     public static string DisconnectedRecord =>
         Pick("Turn it back on before recording to tape.", "テープに書き出す前に、電源を入れ直してください。");
 
-    public static string ChooseSaveTo =>
-        Pick("Choose where to save the capture first.", "先に取り込みの保存先を指定してください。");
     public static string ChooseDevice => Pick("Choose a DV device first.", "先に DV 機器を選んでください。");
     public static string ChooseFiles =>
         Pick("Choose the AVI files to record first.", "先に書き出す AVI ファイルを選んでください。");

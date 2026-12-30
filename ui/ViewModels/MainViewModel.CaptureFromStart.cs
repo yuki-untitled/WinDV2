@@ -28,12 +28,6 @@ public sealed partial class MainViewModel
     private async Task CaptureFromStartAsync()
     {
         DismissError();
-        if (CaptureFile.Trim().Length == 0)
-        {
-            // Better said now than after the tape has been rewound.
-            ShowError(Strings.ChooseSaveTo);
-            return;
-        }
 
         using var cue = new CancellationTokenSource();
         CancellationToken cancel = cue.Token;

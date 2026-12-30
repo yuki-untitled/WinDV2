@@ -35,6 +35,11 @@ bool IsDecimal(std::wstring_view s)
 std::wstring CaptureStem(std::wstring_view base, std::wstring_view date)
 {
 	std::wstring stem(base);
+	// Only a folder: don't start the name with a dot.
+	if (base.empty() || base.find_last_of(L"\\/:") == base.size() - 1) {
+		stem += date.empty() ? L"capture" : date;
+		return stem;
+	}
 	if (!date.empty()) {
 		stem += L'.';
 		stem += date;

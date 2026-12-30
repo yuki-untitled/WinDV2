@@ -22,6 +22,22 @@ TEST_CASE("Capture stem joins base and date")
 	CHECK(CaptureSearchPattern(L"C:\\dv\\tape") == L"C:\\dv\\tape*.avi");
 }
 
+// Spec: docs/spec/default-filename.md
+TEST_CASE("A folder on its own takes the date as the whole name")
+{
+	CHECK(CaptureStem(L"D:\\Video\\", L"04-07-15_13-45") == L"D:\\Video\\04-07-15_13-45");
+	CHECK(CaptureStem(L"D:/Video/", L"04-07-15_13-45") == L"D:/Video/04-07-15_13-45");
+	CHECK(CaptureStem(L"D:\\Video\\", L"") == L"D:\\Video\\capture");
+}
+
+TEST_CASE("Captures named by the date alone are numbered like any other")
+{
+	CHECK(Next(L"D:\\Video\\04-07-15", 2) == L"D:\\Video\\04-07-15.00.avi");
+	CHECK(Next(L"D:\\Video\\04-07-15", 2, {L"04-07-15.00.avi"}) == L"D:\\Video\\04-07-15.01.avi");
+	CHECK(Next(L"D:\\Video\\04-07-15", 0) == L"D:\\Video\\04-07-15.avi");
+	CHECK(Next(L"D:\\Video\\04-07-15", 0, {L"04-07-15.avi"}) == L"D:\\Video\\04-07-15.0.avi");
+}
+
 TEST_CASE("Capture base strips the date, number and extension")
 {
 	CHECK(CaptureBaseFromFilename(L"D:\\dv\\tape.04-07-15.00.avi") == L"D:\\dv\\tape");

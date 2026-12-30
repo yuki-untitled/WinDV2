@@ -3,6 +3,7 @@ using Windows.ApplicationModel.DataTransfer;
 using Windows.Storage;
 using Windows.Storage.Pickers;
 using WinDV.Interop;
+using WinDV.Services;
 using WinRT.Interop;
 
 namespace WinDV;
@@ -19,7 +20,7 @@ public sealed partial class MainWindow
             // Keep the explicit List<string>: with a collection expression the Native AOT
             // build throws here (https://github.com/microsoft/CsWinRT/issues/1998).
             picker.FileTypeChoices.Add(Strings.AviVideo, new List<string> { ".avi" });
-            string name = Path.GetFileName(ViewModel.CaptureFile.Trim());
+            string name = Path.GetFileName(CapturePath.BaseFor(ViewModel.CaptureFile));
             picker.SuggestedFileName = name.Length > 0 ? name : "capture";
             InitializeWithWindow.Initialize(picker, _hwnd);
 
@@ -98,9 +99,9 @@ public sealed partial class MainWindow
         if (ViewModel.IsCaptureTool)
         {
             string path = paths[0];
-            // A dropped folder means "capture into this folder".
+            // A dropped folder means "capture into this folder", named by date.
             ViewModel.CaptureFile = Directory.Exists(path)
-                ? Path.Combine(path, "capture")
+                ? CapturePath.BaseFor(path)
                 : DvEngine.CaptureBase(path);
         }
         else

@@ -8,7 +8,9 @@
 namespace windv {
 
 // Joins the user's base path and the formatted date/time: "base.date", or just
-// "base" when the date part is empty.
+// "base" when the date part is empty. A base that is only a folder ("D:\dv\")
+// takes the date as the whole name, or "capture" when that is empty too.
+// Spec: docs/spec/default-filename.md
 std::wstring CaptureStem(std::wstring_view base, std::wstring_view date);
 
 // Returns the glob pattern whose matches must be passed to NextCaptureFilename.

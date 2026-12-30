@@ -32,7 +32,7 @@ public sealed partial class MainViewModel
 
         _lastDiskCheck = now;
 
-        long? free = DiskSpace.FreeBytesFor(CaptureFile.Trim());
+        long? free = DiskSpace.FreeBytesFor(CapturePath.BaseFor(CaptureFile));
         if (free is null)
         {
             DiskText = "";

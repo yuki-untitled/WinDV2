@@ -59,6 +59,8 @@ modernization of it. Thank you, Makoto.
 
 Added by WinDV 3 to WinDV 2.6.0:
 
+- **No file name needed.** With "Save to" empty, captures go to your Videos folder,
+  named by date. A folder on its own works the same way.
 - **From start.** One button on the capture tab rewinds the tape and then captures it
   from the beginning. Stop gives up while the tape is still rewinding.
 - **One file with a chapter list** (optional, in Settings). The whole capture stays in
