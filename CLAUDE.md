@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-WinDV 3 (by yuki-untitled, <https://github.com/yuki-untitled/WinDV2>; an unofficial derivative of
+WinDV 3 (by yuki-untitled, <https://github.com/yuki-untitled/WinDV3>; an unofficial derivative of
 [WinDV 2 by Makoto](https://github.com/mak0t0san/WinDV2), based on Petr Mourek's WinDV
 1.2.3): DV capture/record over FireWire. Originally Visual C++ 6 MFC + DirectShow,
 now a C++20 DirectShow engine with a C# WinUI 3 front end (`ui/`). The original MFC

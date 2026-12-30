@@ -7,7 +7,7 @@
 > **これは、Makoto さんの [WinDV 2](https://github.com/mak0t0san/WinDV2) をもとにした非公式の派生版です。**
 > 原作者は関与しておらず、サポートもしていません。この版の不具合は原作者に報告しないでください。
 
-[![Build](https://github.com/yuki-untitled/WinDV2/actions/workflows/build.yml/badge.svg)](https://github.com/yuki-untitled/WinDV2/actions/workflows/build.yml)
+[![Build](https://github.com/yuki-untitled/WinDV3/actions/workflows/build.yml/badge.svg)](https://github.com/yuki-untitled/WinDV3/actions/workflows/build.yml)
 
 A small Windows tool for moving DV video between a camcorder and disk over FireWire
 (IEEE 1394):
@@ -19,11 +19,11 @@ A small Windows tool for moving DV video between a camcorder and disk over FireW
 
 ![WinDV playing a tape from a DV camcorder, with the transport controls and capture settings](docs/screenshot.png)
 
-WinDV 3 is by yuki-untitled, <https://github.com/yuki-untitled/WinDV2>.
+WinDV 3 is by yuki-untitled, <https://github.com/yuki-untitled/WinDV3>.
 
 ## Download
 
-Go to the **[latest release](https://github.com/yuki-untitled/WinDV2/releases/latest)** and pick
+Go to the **[latest release](https://github.com/yuki-untitled/WinDV3/releases/latest)** and pick
 one file:
 
 - **`WinDV-x.y.z-x64-Setup.exe`** is the right choice for most people. Run it and

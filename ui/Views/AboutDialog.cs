@@ -6,7 +6,7 @@ namespace WinDV.Views;
 
 internal static class AboutDialog
 {
-    public const string ProjectUrl = "https://github.com/yuki-untitled/WinDV2";
+    public const string ProjectUrl = "https://github.com/yuki-untitled/WinDV3";
     private const string UpstreamUrl = "https://github.com/mak0t0san/WinDV2";
     private const string OriginalUrl = "http://windv.mourek.cz/";
 
@@ -25,7 +25,7 @@ internal static class AboutDialog
                 Environment.Is64BitProcess ? "64-bit" : "32-bit"),
         });
         version.Inlines.Add(new LineBreak());
-        version.Inlines.Add(Link(ProjectUrl, "github.com/yuki-untitled/WinDV2"));
+        version.Inlines.Add(Link(ProjectUrl, "github.com/yuki-untitled/WinDV3"));
         text.Blocks.Add(version);
 
         // Spec: docs/spec/release-3.0.md
