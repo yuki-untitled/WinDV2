@@ -97,6 +97,7 @@
   <ItemGroup>
     <ClInclude Include="CaptureGuards.h" />
     <ClInclude Include="CaptureNaming.h" />
+    <ClInclude Include="CaptureRules.h" />
     <ClInclude Include="CommandLine.h" />
     <ClInclude Include="DVTimecode.h" />
     <ClInclude Include="FrameQueue.h" />

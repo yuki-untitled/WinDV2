@@ -6,6 +6,7 @@
 #include "AviSource.h"
 #include "AviWriter.h"
 #include "CaptureGuards.h"
+#include "CaptureRules.h"
 #include "ComApartment.h"
 #include "DShowError.h"
 #include "DVDevice.h"
@@ -322,7 +323,7 @@ void DVEngine::CaptureLoop()
 
 	long counter = 0;
 	long dropped = m_dvInput->GetDroppedFrames();
-	std::time_t dvTime = 0, lastValidDVTime = 0;
+	windv::RecordingTimeTracker recorded;
 	m_counter = 0;
 	m_time = 0;
 
@@ -362,17 +363,9 @@ void DVEngine::CaptureLoop()
 		}
 
 		// Track the camcorder's recording timestamp; a jump means a new scene.
-		const std::time_t newDVTime = windv::GetDVRecordingTime(frame->data).value_or(0);
-		std::time_t deltaDVTime = 0;
-		if (newDVTime != dvTime) {
-			if (newDVTime > 0) {
-				if (lastValidDVTime > 0) {
-					deltaDVTime =
-					    newDVTime > lastValidDVTime ? newDVTime - lastValidDVTime : lastValidDVTime - newDVTime;
-				}
-				lastValidDVTime = newDVTime;
-			}
-			dvTime = newDVTime;
+		const auto time = recorded.Update(windv::GetDVRecordingTime(frame->data).value_or(0));
+		const std::time_t dvTime = recorded.Current();
+		if (time.changed) {
 			NotifyTimeChange(dvTime);
 		}
 
@@ -392,8 +385,8 @@ void DVEngine::CaptureLoop()
 		}
 
 		if (m_state == Capturing) {
-			const int threshold = m_discontinuityThreshold;
-			if (m_aviWriter && (m_fileFrameCount >= m_maxAVIFrames || (threshold > 0 && deltaDVTime > threshold))) {
+			if (m_aviWriter &&
+			    windv::ShouldStartNewFile(m_fileFrameCount, m_maxAVIFrames, time.jump, m_discontinuityThreshold)) {
 				FinishWriter();
 			}
 			if (!m_aviWriter) {
@@ -407,7 +400,7 @@ void DVEngine::CaptureLoop()
 				m_fileFrameCount = 0;
 				counter = 0;
 			}
-			if (counter % (std::max)(m_everyNth.load(), 1) == 0) {
+			if (windv::ShouldKeepFrame(counter, m_everyNth)) {
 				m_aviWriter->HandleFrame(frame->duration, frame->data);
 				++m_fileFrameCount;
 			}
@@ -419,7 +412,7 @@ void DVEngine::CaptureLoop()
 			m_time += frame->duration;
 
 			const REFERENCE_TIME captureTime = m_captureTime;
-			if (captureTime && m_time >= captureTime) {
+			if (windv::ReachedCaptureLength(m_time, captureTime)) {
 				m_captureTime = 0;
 				FinishOnItsOwn(Capturing, StopReason::Duration);
 			}

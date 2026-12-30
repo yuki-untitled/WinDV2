@@ -94,6 +94,7 @@
     <ClCompile Include="TestMain.cpp" />
     <ClCompile Include="CaptureGuardsTests.cpp" />
     <ClCompile Include="CaptureNamingTests.cpp" />
+    <ClCompile Include="CaptureRulesTests.cpp" />
     <ClCompile Include="CommandLineTests.cpp" />
     <ClCompile Include="DVTimecodeTests.cpp" />
     <ClCompile Include="FrameQueueTests.cpp" />
