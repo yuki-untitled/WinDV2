@@ -1,5 +1,14 @@
 # WinDV 2
 
+> **This is an unofficial derivative** of [WinDV 2 by Makoto](https://github.com/mak0t0san/WinDV2).
+> It is not affiliated with or supported by the original author, so please don't report
+> problems with this version to them. The download links and build badge below still
+> point to the original project.
+>
+> **これは、Makoto さんの [WinDV 2](https://github.com/mak0t0san/WinDV2) をもとにした非公式の派生版です。**
+> 原作者は関与しておらず、サポートもしていません。この版の不具合は原作者に報告しないでください。
+> 下のダウンロードリンクとビルドバッジは、まだ本家を指しています。
+
 [![Build](https://github.com/mak0t0san/WinDV2/actions/workflows/build.yml/badge.svg)](https://github.com/mak0t0san/WinDV2/actions/workflows/build.yml)
 
 A small Windows tool for moving DV video between a camcorder and disk over FireWire
