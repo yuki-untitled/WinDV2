@@ -5,7 +5,8 @@
 #include "OutputGraph.h"
 
 // On-screen preview. Frames are offered with HandleFrame(); a helper thread
-// takes one whenever the renderer is ready, so preview never slows capture.
+// shows the newest one whenever the renderer is ready, so preview never slows
+// capture.
 class CMonitor : public COutputGraph {
 public:
 	CMonitor(HWND hWnd, const CMediaType& type);
@@ -30,7 +31,7 @@ private:
 
 	std::mutex m_mutex;
 	std::condition_variable_any m_filled;
-	CComPtr<IMediaSample> m_sample; // empty buffer waiting for a frame
-	bool m_sampleFilled = false;
+	std::vector<BYTE> m_next; // the newest frame not shown yet
+	bool m_hasNext = false;
 	std::jthread m_thread;
 };

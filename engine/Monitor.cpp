@@ -98,17 +98,9 @@ void CMonitor::HandleFrame(REFERENCE_TIME /*duration*/, std::span<const BYTE> fr
 {
 	{
 		std::scoped_lock lock(m_mutex);
-		if (!m_sample || m_sampleFilled || frame.size() > static_cast<std::size_t>(m_sample->GetSize())) {
-			return;
-		}
-		BYTE* data = nullptr;
-		if (FAILED(m_sample->GetPointer(&data))) {
-			return;
-		}
-		std::copy(frame.begin(), frame.end(), data);
-		m_sample->SetActualDataLength(static_cast<long>(frame.size()));
-		m_sample->SetSyncPoint(TRUE);
-		m_sampleFilled = true;
+		// Replaces a frame the renderer hasn't got to yet.
+		m_next.assign(frame.begin(), frame.end());
+		m_hasNext = true;
 	}
 	m_filled.notify_one();
 }
@@ -124,8 +116,10 @@ void CMonitor::MonitoringThread(std::stop_token stop)
 	};
 
 	// Every frame the renderer can keep up with is shown. Capture never waits for
-	// the preview: HandleFrame drops frames while this thread is busy.
+	// the preview: HandleFrame only leaves the newest frame here. One that arrives
+	// while the previous frame is still being delivered is shown next, not lost.
 	// Spec: docs/spec/preview.md
+	std::vector<BYTE> frame;
 	while (!stop.stop_requested()) {
 		CComPtr<IMediaSample> sample;
 		if (GetDeliveryBuffer(&sample) != S_OK) {
@@ -135,14 +129,20 @@ void CMonitor::MonitoringThread(std::stop_token stop)
 
 		{
 			std::unique_lock lock(m_mutex);
-			m_sample = sample;
-			m_sampleFilled = false;
-			const bool filled = m_filled.wait(lock, stop, [this] { return m_sampleFilled; });
-			m_sample.Release();
-			if (!filled) {
+			if (!m_filled.wait(lock, stop, [this] { return m_hasNext; })) {
 				return;
 			}
+			frame.swap(m_next);
+			m_hasNext = false;
 		}
+
+		BYTE* data = nullptr;
+		if (frame.size() > static_cast<std::size_t>(sample->GetSize()) || FAILED(sample->GetPointer(&data))) {
+			continue;
+		}
+		std::copy(frame.begin(), frame.end(), data);
+		sample->SetActualDataLength(static_cast<long>(frame.size()));
+		sample->SetSyncPoint(TRUE);
 		Deliver(sample);
 	}
 }
