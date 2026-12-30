@@ -305,24 +305,35 @@ public sealed partial class MainWindow : Window, INotifyPropertyChanged
         }
     }
 
+    // Spec: docs/spec/bugs/17_browse-button.md
     private async void BrowseCapture_Click(object sender, RoutedEventArgs e)
     {
-        var picker = new FileSavePicker { SuggestedStartLocation = PickerLocationId.VideosLibrary };
-        picker.FileTypeChoices.Add("AVI video", [".avi"]);
-        string current = ViewModel.CaptureFile.Trim();
-        picker.SuggestedFileName = current.Length > 0 ? Path.GetFileName(current) : "capture";
-        InitializeWithWindow.Initialize(picker, _hwnd);
-
-        StorageFile? file = await picker.PickSaveFileAsync();
-        if (file is null)
+        try
         {
-            return;
-        }
+            var picker = new FileSavePicker { SuggestedStartLocation = PickerLocationId.VideosLibrary };
+            // Keep the explicit List<string>: with a collection expression the Native AOT
+            // build throws here (https://github.com/microsoft/CsWinRT/issues/1998).
+            picker.FileTypeChoices.Add("AVI video", new List<string> { ".avi" });
+            string name = Path.GetFileName(ViewModel.CaptureFile.Trim());
+            picker.SuggestedFileName = name.Length > 0 ? name : "capture";
+            InitializeWithWindow.Initialize(picker, _hwnd);
 
-        // The picker creates an empty placeholder file; captures get their own names.
-        await DeletePlaceholderAsync(file);
-        TrySetWorkingDirectory(Path.GetDirectoryName(file.Path) ?? ".");
-        ViewModel.CaptureFile = DvEngine.CaptureBase(file.Path);
+            StorageFile? file = await picker.PickSaveFileAsync();
+            if (file is null)
+            {
+                return;
+            }
+
+            // The picker creates an empty placeholder file; captures get their own names.
+            await DeletePlaceholderAsync(file);
+            TrySetWorkingDirectory(Path.GetDirectoryName(file.Path) ?? ".");
+            ViewModel.CaptureFile = DvEngine.CaptureBase(file.Path);
+        }
+        catch (Exception ex)
+        {
+            // Nothing may escape an async void handler, and a silent failure can't be reported.
+            ViewModel.ReportBrowseFailure(ex.Message);
+        }
     }
 
     private static async Task DeletePlaceholderAsync(StorageFile file)

@@ -306,6 +306,9 @@ public sealed partial class MainViewModel : ObservableObject
         ErrorMessage = "";
     }
 
+    // Spec: docs/spec/bugs/17_browse-button.md
+    public void ReportBrowseFailure(string reason) => ShowError($"Couldn't choose a capture file: {reason}");
+
     /// <summary>Settings changed: push the engine options, and rebuild if the pipeline depends on them.</summary>
     public void ApplySettings()
     {
