@@ -123,18 +123,15 @@ void CMonitor::MonitoringThread(std::stop_token stop)
 		sleeper.wait_for(lock, stop, std::chrono::milliseconds(ms), [] { return false; });
 	};
 
-	ULONGLONG lastDelivery = GetTickCount64();
+	// Every frame the renderer can keep up with is shown. Capture never waits for
+	// the preview: HandleFrame drops frames while this thread is busy.
+	// Spec: docs/spec/preview.md
 	while (!stop.stop_requested()) {
 		CComPtr<IMediaSample> sample;
 		if (GetDeliveryBuffer(&sample) != S_OK) {
 			sleepFor(100);
 			continue;
 		}
-
-		// Preview at most as often as the previous frame took to go through, so
-		// a slow renderer drops frames instead of holding up capture.
-		const ULONGLONG elapsed = GetTickCount64() - lastDelivery;
-		sleepFor(elapsed < 200 ? elapsed + 10 : 200);
 
 		{
 			std::unique_lock lock(m_mutex);
@@ -146,7 +143,6 @@ void CMonitor::MonitoringThread(std::stop_token stop)
 				return;
 			}
 		}
-		lastDelivery = GetTickCount64();
 		Deliver(sample);
 	}
 }
