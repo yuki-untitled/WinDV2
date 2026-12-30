@@ -69,7 +69,7 @@ public sealed unsafe class DvEngine : IDisposable
         if (result != NativeResult.Ok)
         {
             engine._self.Free();
-            throw new EngineException("Can't start the DV engine.");
+            throw new EngineException(Strings.EngineCannotStart);
         }
         return engine;
     }
@@ -135,7 +135,7 @@ public sealed unsafe class DvEngine : IDisposable
         string message = TakeError();
         if (message.Length == 0)
         {
-            message = $"The DV engine reported an error ({result}).";
+            message = Strings.EngineError(result.ToString());
         }
 
         throw new EngineException(message, result == NativeResult.DeviceNotFound);

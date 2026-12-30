@@ -119,15 +119,13 @@ public sealed partial class MainViewModel
 
         string message = state switch
         {
-            EngineState.Capturing => "The capture was stopped and the file saved. Turn the camcorder back on " +
-                                     "and WinDV reconnects by itself; then press REC to carry on.",
-            EngineState.Recording => "Recording to tape was stopped. Turn the camcorder back on, then press Play " +
-                                     "to record again.",
-            _ when IsCaptureTool => "Turn it back on and WinDV reconnects by itself.",
-            _ => "Turn it back on before recording to tape.",
+            EngineState.Capturing => Strings.DisconnectedCapturing,
+            EngineState.Recording => Strings.DisconnectedRecording,
+            _ when IsCaptureTool => Strings.DisconnectedCapture,
+            _ => Strings.DisconnectedRecord,
         };
         bool interrupted = state is EngineState.Capturing or EngineState.Recording;
-        ShowMessage("The camcorder was disconnected", message,
+        ShowMessage(Strings.DisconnectedTitle, message,
             interrupted ? InfoBarSeverity.Warning : InfoBarSeverity.Informational);
     }
 }

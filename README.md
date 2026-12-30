@@ -113,7 +113,7 @@ app needs anything installed.
 After a Release build of a platform, [`build/package.ps1`](build/package.ps1) publishes
 the WinUI app as Native AOT and writes the two downloads to `dist\`. AOT compiles the C#
 app into one native `WinDV.exe`, so .NET's runtime isn't shipped, and only WinUI's
-English resources are kept. That makes the app about 60 MB instead of 170 MB. A normal
+English and Japanese resources are kept. That makes the app about 60 MB instead of 170 MB. A normal
 build still runs on the JIT. The installer needs Inno Setup 6
 (`winget install JRSoftware.InnoSetup`), and `-NoInstaller` builds only the zip.
 
@@ -309,6 +309,9 @@ They are done now:
   blank tape.
 - **From start.** One button on the capture tab rewinds the tape and then captures it
   from the beginning. Stop gives up while the tape is still rewinding.
+- **Japanese and English.** The app follows the Windows display language, or the one
+  chosen in Settings (from the next start). Error messages from the DV engine stay
+  in English.
 - **One file with a chapter list** (optional, in Settings). The whole capture stays in
   one AVI, and the places where the recording time jumps are written to a
   `.chapters.txt` file next to it. FFmpeg can add them as chapters when converting:

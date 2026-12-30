@@ -40,7 +40,7 @@ public sealed partial class MainViewModel
         }
         double bytesPerSecond = DvBytesPerSecond / Math.Max(_settings.EveryNth, 1);
         var left = TimeSpan.FromSeconds(Math.Max(0, (free.Value - ReserveBytes) / bytesPerSecond));
-        DiskText = $"{DiskSpace.FormatBytes(free.Value)} free, {DiskSpace.FormatDuration(left)} of DV";
+        DiskText = Strings.DiskFree(DiskSpace.FormatBytes(free.Value), DiskSpace.FormatDuration(left));
         IsDiskLow = left < TimeSpan.FromMinutes(15);
     }
 }

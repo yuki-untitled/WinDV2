@@ -72,6 +72,12 @@ public sealed partial class SettingsView : UserControl
         SuffixBox.Text = settings.AviSuffix;
         RecordPreviewSwitch.IsOn = settings.RecordPreview;
         UpdateCheckSwitch.IsOn = settings.CheckForUpdates;
+        LanguageBox.SelectedIndex = settings.Language switch
+        {
+            Strings.EnglishChoice => 1,
+            Strings.JapaneseChoice => 2,
+            _ => 0,
+        };
 
         ValidationText.Text = "";
         UpdateExample();
@@ -106,7 +112,7 @@ public sealed partial class SettingsView : UserControl
         }
 
         CheckNowButton.IsEnabled = false;
-        UpdateCheckStatusText.Text = "Checking…";
+        UpdateCheckStatusText.Text = Strings.Checking;
         await _viewModel.CheckForUpdatesAsync(force: true);
         UpdateCheckStatusText.Text = _viewModel.UpdateCheckStatus;
         CheckNowButton.IsEnabled = true;
@@ -133,13 +139,15 @@ public sealed partial class SettingsView : UserControl
 
         double frames = MaxFramesBox.Value;
         MaxFramesEstimateText.Text =
-            $"~{FormatEstimate(frames / PalFps)} at PAL (25 fps) · ~{FormatEstimate(frames / NtscFps)} at NTSC (29.97 fps)";
+            Strings.FrameEstimate(FormatEstimate(frames / PalFps), FormatEstimate(frames / NtscFps));
     }
 
     private static string FormatEstimate(double seconds)
     {
         var t = TimeSpan.FromSeconds(seconds);
-        return t.TotalHours >= 1 ? $"{(int)t.TotalHours}h {t.Minutes}m" : $"{t.Minutes}m {t.Seconds}s";
+        return t.TotalHours >= 1
+            ? Strings.HoursMinutes((int)t.TotalHours, t.Minutes)
+            : Strings.MinutesSeconds(t.Minutes, t.Seconds);
     }
 
     // Shows what a capture file name looks like with these settings.
@@ -148,7 +156,7 @@ public sealed partial class SettingsView : UserControl
         string format = CurrentFormat;
         if (!DvEngine.IsValidTimeFormat(format))
         {
-            ExampleText.Text = "(the date format has an invalid % code)";
+            ExampleText.Text = Strings.InvalidDateExample;
             return;
         }
         string example = "capture";
@@ -177,7 +185,7 @@ public sealed partial class SettingsView : UserControl
         string format = CurrentFormat;
         if (!DvEngine.IsValidTimeFormat(format))
         {
-            ValidationText.Text = "The date format has an invalid % code.";
+            ValidationText.Text = Strings.InvalidDateFormat;
             return;
         }
 
@@ -197,6 +205,12 @@ public sealed partial class SettingsView : UserControl
         _settings.AviSuffix = SuffixBox.Text.Trim();
         _settings.RecordPreview = RecordPreviewSwitch.IsOn;
         _settings.CheckForUpdates = UpdateCheckSwitch.IsOn;
+        _settings.Language = LanguageBox.SelectedIndex switch
+        {
+            1 => Strings.EnglishChoice,
+            2 => Strings.JapaneseChoice,
+            _ => "",
+        };
 
         Closed?.Invoke(this, new SettingsClosedEventArgs(saved: true));
     }

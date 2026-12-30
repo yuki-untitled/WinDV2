@@ -18,7 +18,7 @@ public sealed partial class MainWindow
             var picker = new FileSavePicker { SuggestedStartLocation = PickerLocationId.VideosLibrary };
             // Keep the explicit List<string>: with a collection expression the Native AOT
             // build throws here (https://github.com/microsoft/CsWinRT/issues/1998).
-            picker.FileTypeChoices.Add("AVI video", new List<string> { ".avi" });
+            picker.FileTypeChoices.Add(Strings.AviVideo, new List<string> { ".avi" });
             string name = Path.GetFileName(ViewModel.CaptureFile.Trim());
             picker.SuggestedFileName = name.Length > 0 ? name : "capture";
             InitializeWithWindow.Initialize(picker, _hwnd);
@@ -78,7 +78,7 @@ public sealed partial class MainWindow
         if (e.DataView.Contains(StandardDataFormats.StorageItems))
         {
             e.AcceptedOperation = DataPackageOperation.Link;
-            e.DragUIOverride.Caption = ViewModel.IsCaptureTool ? "Save captures here" : "Record to tape";
+            e.DragUIOverride.Caption = ViewModel.IsCaptureTool ? Strings.DropSaveHere : Strings.RecordToTape;
         }
     }
 

@@ -40,5 +40,7 @@ internal static class DiskSpace
     };
 
     public static string FormatDuration(TimeSpan span) =>
-        span.TotalHours >= 1 ? $"about {span.TotalHours:0} h" : $"about {Math.Floor(span.TotalMinutes):0} min";
+        span.TotalHours >= 1
+            ? Strings.AboutHours(span.TotalHours)
+            : Strings.AboutMinutes(Math.Floor(span.TotalMinutes));
 }

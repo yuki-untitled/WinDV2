@@ -31,7 +31,7 @@ public sealed partial class MainViewModel
         if (CaptureFile.Trim().Length == 0)
         {
             // Better said now than after the tape has been rewound.
-            ShowError("Choose where to save the capture first.");
+            ShowError(Strings.ChooseSaveTo);
             return;
         }
 
@@ -48,7 +48,7 @@ public sealed partial class MainViewModel
             }
             if (!await WaitForDeckAsync(DeckMode.Stopped, DeckStopTimeout, cancel))
             {
-                await FailCueAsync("The tape didn't stop, so the capture wasn't started.", cancel);
+                await FailCueAsync(Strings.TapeDidNotStop, cancel);
                 return;
             }
 
@@ -60,7 +60,7 @@ public sealed partial class MainViewModel
             if ((winding || Engine.GetStatus().DeckMode != DeckMode.Stopped) &&
                 !await WaitForDeckAsync(DeckMode.Stopped, RewindTimeout, cancel))
             {
-                await FailCueAsync("The tape didn't finish rewinding, so the capture wasn't started.", cancel);
+                await FailCueAsync(Strings.TapeDidNotRewind, cancel);
                 return;
             }
 

@@ -63,7 +63,7 @@ public sealed partial class MainViewModel
         }
     }
 
-    private DvEngine Engine => _engine ?? throw new EngineException("The DV engine is not running.");
+    private DvEngine Engine => _engine ?? throw new EngineException(Strings.EngineNotRunning);
 
     // "InitVideo": capture shows the live picture straight away; record waits
     // until files are chosen and Play is pressed.
@@ -78,7 +78,7 @@ public sealed partial class MainViewModel
         }
         if (IsCaptureTool)
         {
-            StatusText = "Connecting to the camcorder...";
+            StatusText = Strings.Connecting;
             try
             {
                 await BuildCaptureAsync();
@@ -102,7 +102,7 @@ public sealed partial class MainViewModel
         ApplyOptions();
         if (string.IsNullOrWhiteSpace(CaptureDevice))
         {
-            throw new EngineException("Choose a DV device first.");
+            throw new EngineException(Strings.ChooseDevice);
         }
 
         await Engine.BuildCaptureAsync(CaptureDevice);
@@ -113,7 +113,7 @@ public sealed partial class MainViewModel
         string fileBase = CaptureFile.Trim();
         if (fileBase.Length == 0)
         {
-            throw new EngineException("Choose where to save the capture first.");
+            throw new EngineException(Strings.ChooseSaveTo);
         }
 
         if (_settings.DeckControl && CanControlDeckNow() && !IsTapeMoving())
@@ -129,12 +129,12 @@ public sealed partial class MainViewModel
         ApplyOptions();
         if (string.IsNullOrWhiteSpace(RecordFiles))
         {
-            throw new EngineException("Choose the AVI files to record first.");
+            throw new EngineException(Strings.ChooseFiles);
         }
 
         if (string.IsNullOrWhiteSpace(RecordDevice))
         {
-            throw new EngineException("Choose a DV device first.");
+            throw new EngineException(Strings.ChooseDevice);
         }
 
         string list = $"{_settings.AviPrefix}|{RecordFiles}|{_settings.AviSuffix}";

@@ -31,6 +31,8 @@ public sealed class SettingsStore
     /// <summary>The live preview's audio volume, 0-100.</summary>
     public int PreviewVolume { get; set; } = 100;
     public bool PreviewMuted { get; set; }
+    /// <summary>"en", "ja", or empty to follow Windows (docs/spec/localization.md).</summary>
+    public string Language { get; set; } = "";
 
     // Capture
     public string CaptureDevice { get; set; } = DefaultDevice;
@@ -86,6 +88,7 @@ public sealed class SettingsStore
         settings.WorkingDirectory = GetString(main, "WorkingDirectory", ".");
         settings.PreviewVolume = Math.Clamp(GetInt(main, "PreviewVolume", 100), 0, 100);
         settings.PreviewMuted = GetInt(main, "PreviewMuted", 0) > 0;
+        settings.Language = GetString(main, "Language", "");
 
         settings.CaptureDevice = GetString(capture, "DVDevice", DefaultDevice);
         settings.CaptureFile = GetString(capture, "File", "");
@@ -129,6 +132,7 @@ public sealed class SettingsStore
             main.SetValue("WorkingDirectory", WorkingDirectory, RegistryValueKind.String);
             SetInt(main, "PreviewVolume", PreviewVolume);
             SetInt(main, "PreviewMuted", PreviewMuted ? 1 : 0);
+            main.SetValue("Language", Language, RegistryValueKind.String);
         }
         using (RegistryKey capture = root.CreateSubKey("Capture"))
         {

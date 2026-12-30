@@ -27,9 +27,11 @@ public sealed partial class MainWindow : Window, INotifyPropertyChanged
 
     public MainWindow()
     {
-        InitializeComponent();
-
         _settings = SettingsStore.Load();
+        Strings.Use(_settings.Language); // before any XAML reads the text
+        InitializeComponent();
+        Root.Language = Strings.LanguageTag;
+
         TrySetWorkingDirectory(_settings.WorkingDirectory);
         ViewModel = new MainViewModel(_settings, DispatcherQueue);
 
@@ -73,15 +75,15 @@ public sealed partial class MainWindow : Window, INotifyPropertyChanged
         {
             await ShowDialogAsync(new ContentDialog
             {
-                Title = "WinDV command line",
+                Title = Strings.CommandLineTitle,
                 Content = new TextBlock
                 {
-                    Text = "Usage:\n\n    WinDV capture [-exit] [[HH:]MI:]SS[.ss] filename\n\n" +
+                    Text = Strings.Usage + "\n\n    WinDV capture [-exit] [[HH:]MI:]SS[.ss] filename\n\n" +
                            "    WinDV record [-exit] filename [filename ...]",
                     FontFamily = new FontFamily("Cascadia Mono,Consolas"),
                     IsTextSelectionEnabled = true,
                 },
-                CloseButtonText = "Close",
+                CloseButtonText = Strings.Close,
             });
             await ShutdownAndCloseAsync(saveSettings: false); // as before: a usage error changes nothing
             return;
@@ -165,6 +167,7 @@ public sealed partial class MainWindow : Window, INotifyPropertyChanged
     private async Task<ContentDialogResult> ShowDialogAsync(ContentDialog dialog)
     {
         dialog.XamlRoot = Root.XamlRoot;
+        dialog.Language = Strings.LanguageTag;
         _modalCount++;
         UpdatePreview();
         try

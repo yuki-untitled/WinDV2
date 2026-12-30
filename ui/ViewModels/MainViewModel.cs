@@ -49,7 +49,7 @@ public sealed partial class MainViewModel : ObservableObject
         PreviewMuted = settings.PreviewMuted;
         Timecode = FormatTimecode(-1);
         RecordedAt = StatusText = DeckText = DroppedText = ErrorMessage = SignalText = DiskText = FileFrameText = "";
-        ErrorTitle = "Something went wrong";
+        ErrorTitle = Strings.SomethingWentWrong;
         ErrorSeverity = InfoBarSeverity.Error;
         UpdateTitle = "";
         UpdateUri = new Uri(Views.AboutDialog.ProjectUrl);
@@ -183,7 +183,7 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     // Spec: docs/spec/bugs/17_browse-button.md
-    public void ReportBrowseFailure(string reason) => ShowError($"Couldn't choose a capture file: {reason}");
+    public void ReportBrowseFailure(string reason) => ShowError(Strings.CouldNotChooseFile(reason));
 
     /// <summary>Settings changed: push the engine options, and rebuild if the pipeline depends on them.</summary>
     public void ApplySettings()
@@ -221,7 +221,7 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     private void ShowError(string message) =>
-        ShowMessage("Something went wrong", message, InfoBarSeverity.Error);
+        ShowMessage(Strings.SomethingWentWrong, message, InfoBarSeverity.Error);
 
     private void ShowMessage(string title, string message, InfoBarSeverity severity)
     {

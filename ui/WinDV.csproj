@@ -26,7 +26,7 @@
     <!-- Needed even unpackaged: without it, publishing leaves out WinDV.pri (the
          compiled XAML) and the app crashes on start. -->
     <EnableMsixTooling>true</EnableMsixTooling>
-    <!-- The UI is English only; don't ship the framework's other languages. -->
+    <!-- The app's own text (English and Japanese) is in Strings.cs; no managed satellites needed. -->
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -73,11 +73,11 @@
           Link="WinDV.Native.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
   </ItemGroup>
 
-  <!-- Likewise for WinUI's own strings: keep en-us, drop its ~85 other languages. -->
+  <!-- WinUI's own strings: keep the two languages the app speaks, drop its ~85 others. -->
   <Target Name="RemoveWinUITranslations" AfterTargets="ComputeResolvedFilesToPublishList">
     <ItemGroup>
       <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
-                             Condition="'%(Extension)'=='.mui' and !$([System.String]::new('%(RelativePath)').ToLowerInvariant().StartsWith('en-us'))" />
+                             Condition="'%(Extension)'=='.mui' and !$([System.String]::new('%(RelativePath)').ToLowerInvariant().StartsWith('en-us')) and !$([System.String]::new('%(RelativePath)').ToLowerInvariant().StartsWith('ja-jp'))" />
     </ItemGroup>
   </Target>
 

@@ -22,7 +22,7 @@ public static class Ui
         ? new SolidColorBrush(Microsoft.UI.Colors.White)
         : (Brush)Application.Current.Resources["RecBrush"];
 
-    public static string RecLabel(bool capturing) => capturing ? "Stop REC" : "REC";
+    public static string RecLabel(bool capturing) => capturing ? Strings.StopRec : Strings.Rec;
 
     public static Brush DiskBrush(bool low) => (Brush)Application.Current.Resources[
         low ? "SystemFillColorCautionBrush" : "TextFillColorSecondaryBrush"];
@@ -32,9 +32,9 @@ public static class Ui
 
     public static string VolumeGlyph(bool muted) => muted ? "" : "";
 
-    public static string MuteButtonName(bool muted) => muted ? "Unmute" : "Mute";
+    public static string MuteButtonName(bool muted) => muted ? Strings.Unmute : Strings.Mute;
 
-    public static string UpdateNowLabel(bool isUpdating) => isUpdating ? "Downloading…" : "Update Now";
+    public static string UpdateNowLabel(bool isUpdating) => isUpdating ? Strings.Downloading : Strings.UpdateNow;
 
     public static string UpdateBarMessage(bool isInstalledCopy, bool isUpdating, string installError)
     {
@@ -45,11 +45,9 @@ public static class Ui
 
         if (isUpdating)
         {
-            return "Downloading the update…";
+            return Strings.DownloadingUpdate;
         }
 
-        return isInstalledCopy
-            ? "WinDV can download and install it for you, or get it from the release page yourself."
-            : "Get it from the release page. Your settings carry over.";
+        return isInstalledCopy ? Strings.CanInstallUpdate : Strings.GetFromReleasePage;
     }
 }

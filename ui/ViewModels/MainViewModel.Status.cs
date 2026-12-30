@@ -12,20 +12,16 @@ public sealed partial class MainViewModel
         switch (reason)
         {
             case StopReason.SignalLost:
-                ShowMessage("Capture finished", $"No video arrived for {_settings.SignalLossSeconds} seconds " +
-                    "(end of the tape?), so the capture was stopped and the file saved.", InfoBarSeverity.Informational);
-                break;
-            case StopReason.PictureFrozen: // Spec: docs/spec/tape-end-freeze.md
-                ShowMessage("Capture finished", _settings.SkipBlankParts
-                    ? "The tape was blank for 5 minutes (end of the tape?), so the capture was stopped and the file saved."
-                    : $"The picture stayed frozen for {_settings.SignalLossSeconds} seconds (end of the tape?), so " +
-                      "the capture was stopped and the file saved without the frozen part.",
+                ShowMessage(Strings.CaptureFinished, Strings.NoVideoStopped(_settings.SignalLossSeconds),
                     InfoBarSeverity.Informational);
                 break;
+            case StopReason.PictureFrozen: // Spec: docs/spec/tape-end-freeze.md
+                ShowMessage(Strings.CaptureFinished, _settings.SkipBlankParts
+                    ? Strings.BlankTapeStopped
+                    : Strings.FrozenStopped(_settings.SignalLossSeconds), InfoBarSeverity.Informational);
+                break;
             case StopReason.DiskFull:
-                ShowMessage("Capture stopped: the disk is almost full",
-                    "The capture was stopped and the file saved before the disk filled up. Free up some space, " +
-                    "or choose another drive, then press REC to continue.", InfoBarSeverity.Warning);
+                ShowMessage(Strings.DiskFullTitle, Strings.DiskFullMessage, InfoBarSeverity.Warning);
                 break;
         }
     }
@@ -56,7 +52,7 @@ public sealed partial class MainViewModel
             ? DateTimeOffset.FromUnixTimeSeconds(s.DvTime).ToLocalTime().ToString("G")
             : "";
         DeckText = s.State == EngineState.Idle ? "" : DeckModeText(s);
-        DroppedText = s.State == EngineState.Capturing && s.Dropped > 0 ? $"{s.Dropped} dropped" : "";
+        DroppedText = s.State == EngineState.Capturing && s.Dropped > 0 ? Strings.Dropped(s.Dropped) : "";
         IsQueueVisible = s.State is EngineState.Capturing or EngineState.Recording or EngineState.RecordPaused;
         QueueFill = s.QueueCapacity > 0 ? 100.0 * s.QueueLoad / s.QueueCapacity : 0;
         UpdateFileFrameProgress(s);
@@ -103,13 +99,16 @@ public sealed partial class MainViewModel
         {
             double ticksPerFrame = (double)s.Time / s.Counter;
             long remainingFrames = Math.Max(0, max - s.FileFrameCount);
-            text += $" · ~{FormatFileEta(TimeSpan.FromTicks((long)(ticksPerFrame * remainingFrames)))} left";
+            string eta = FormatFileEta(TimeSpan.FromTicks((long)(ticksPerFrame * remainingFrames)));
+            text += $" · {Strings.TimeLeft(eta)}";
         }
         FileFrameText = text;
     }
 
     private static string FormatFileEta(TimeSpan t) =>
-        t.TotalHours >= 1 ? $"{(int)t.TotalHours}h {t.Minutes}m" : $"{t.Minutes}m {t.Seconds}s";
+        t.TotalHours >= 1
+            ? Strings.HoursMinutes((int)t.TotalHours, t.Minutes)
+            : Strings.MinutesSeconds(t.Minutes, t.Seconds);
 
     private int _lastFrames;
     private long _lastFrameTick;
@@ -127,29 +126,29 @@ public sealed partial class MainViewModel
         }
         bool live = s.State != EngineState.Idle;
         HasSignal = live && s.FramesReceived > 0 && now - _lastFrameTick < 1000;
-        SignalText = !live ? "" : HasSignal ? "Signal" : "No signal";
+        SignalText = !live ? "" : HasSignal ? Strings.Signal : Strings.NoSignal;
     }
 
     private string StateText(EngineState state, StopReason reason, bool skippingBlank) => state switch
     {
-        EngineState.CapturePaused or EngineState.Finished when IsCueing => "Rewinding the tape to the start...",
-        EngineState.CapturePaused => "Live. Press REC to capture.",
-        EngineState.Capturing when skippingBlank => "Skipping a blank part of the tape...",
-        EngineState.Capturing => "Capturing to disk",
-        EngineState.RecordPaused => "Ready. Press Play to record to tape.",
-        EngineState.Recording => "Recording to tape",
+        EngineState.CapturePaused or EngineState.Finished when IsCueing => Strings.Rewinding,
+        EngineState.CapturePaused => Strings.LivePressRec,
+        EngineState.Capturing when skippingBlank => Strings.SkippingBlank,
+        EngineState.Capturing => Strings.CapturingToDisk,
+        EngineState.RecordPaused => Strings.ReadyToRecord,
+        EngineState.Recording => Strings.RecordingToTape,
         EngineState.Finished => reason switch
         {
-            StopReason.Duration => "Finished: captured the requested length",
-            StopReason.EndOfFiles => "Finished: all files recorded to tape",
-            StopReason.SignalLost => "Finished: the signal ended",
-            StopReason.DiskFull => "Stopped: the disk is almost full",
-            StopReason.PictureFrozen => "Finished: the picture froze",
-            _ => "Finished",
+            StopReason.Duration => Strings.FinishedDuration,
+            StopReason.EndOfFiles => Strings.FinishedEndOfFiles,
+            StopReason.SignalLost => Strings.FinishedSignalEnded,
+            StopReason.DiskFull => Strings.StoppedDiskFull,
+            StopReason.PictureFrozen => Strings.FinishedFrozen,
+            _ => Strings.Finished,
         },
-        _ when !IsCaptureTool => "Choose AVI files, then press Play to record them to tape.",
-        _ when _waitingForDevice => "Not connected. Turn the camcorder on in VTR (playback) mode.",
-        _ => "Not connected",
+        _ when !IsCaptureTool => Strings.ChooseFilesToRecord,
+        _ when _waitingForDevice => Strings.NotConnectedTurnOn,
+        _ => Strings.NotConnected,
     };
 
     private EngineState _lastState;
@@ -158,20 +157,20 @@ public sealed partial class MainViewModel
     {
         if (!s.CanControlDeck)
         {
-            return "No deck control";
+            return Strings.NoDeckControl;
         }
 
         return s.DeckMode switch
         {
-            DeckMode.Stopped => "Stopped",
-            DeckMode.Playing => "Playing",
-            DeckMode.Paused => "Paused",
-            DeckMode.FastForward => "Fast forward",
-            DeckMode.Rewind => "Rewind",
-            DeckMode.CueForward => "Cue forward",
-            DeckMode.CueReverse => "Cue reverse",
-            DeckMode.Recording => "Recording",
-            DeckMode.RecordPaused => "Record pause",
+            DeckMode.Stopped => Strings.DeckStopped,
+            DeckMode.Playing => Strings.DeckPlaying,
+            DeckMode.Paused => Strings.DeckPaused,
+            DeckMode.FastForward => Strings.FastForward,
+            DeckMode.Rewind => Strings.Rewind,
+            DeckMode.CueForward => Strings.DeckCueForward,
+            DeckMode.CueReverse => Strings.DeckCueReverse,
+            DeckMode.Recording => Strings.DeckRecording,
+            DeckMode.RecordPaused => Strings.DeckRecordPause,
             _ => "",
         };
     }

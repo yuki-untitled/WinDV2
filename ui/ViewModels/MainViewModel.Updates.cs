@@ -56,7 +56,7 @@ public sealed partial class MainViewModel
         {
             if (force)
             {
-                UpdateCheckStatus = "Couldn't reach GitHub. Try again later.";
+                UpdateCheckStatus = Strings.CouldNotReachGitHub;
             }
 
             return; // no answer: ask again next time
@@ -67,8 +67,8 @@ public sealed partial class MainViewModel
         if (force)
         {
             UpdateCheckStatus = result.Outcome == UpdateCheckOutcome.Available
-                ? $"WinDV {UpdateChecker.NewerThanCurrent(result.Tag)?.ToString(3)} is available."
-                : "You're up to date.";
+                ? Strings.UpdateAvailableStatus(UpdateChecker.NewerThanCurrent(result.Tag)?.ToString(3))
+                : Strings.UpToDate;
         }
 
         ShowKnownUpdate();
@@ -95,7 +95,7 @@ public sealed partial class MainViewModel
                 : null;
             if (result.Outcome != UpdateCheckOutcome.Available || asset is null)
             {
-                UpdateInstallError = "Couldn't find a matching update to download. Use the link below instead.";
+                UpdateInstallError = Strings.NoMatchingUpdate;
                 return;
             }
 
@@ -112,7 +112,7 @@ public sealed partial class MainViewModel
                                       or OperationCanceledException)
         {
             UpdateInstaller.TryDeleteFile(installerPath);
-            UpdateInstallError = "Couldn't download or run the update. Use the link below instead.";
+            UpdateInstallError = Strings.UpdateFailed;
         }
         finally
         {
@@ -131,7 +131,7 @@ public sealed partial class MainViewModel
             return;
         }
 
-        UpdateTitle = $"WinDV {newer.ToString(3)} is available";
+        UpdateTitle = Strings.UpdateAvailable(newer.ToString(3));
         UpdateUri = UpdateChecker.ReleasePage(tag);
         HasUpdate = true;
     }
