@@ -106,3 +106,34 @@ TEST_CASE("Everything is written when the limit is off")
 	CHECK(cut.Next(false, 10, 0) == FreezeCut::Action::Write);
 	CHECK(cut.Next(true, 1000, 0) == FreezeCut::Action::Write);
 }
+
+TEST_CASE("The freeze that ends a capture depends on the settings")
+{
+	CHECK(FreezeLimit(0, false) == 0);
+	CHECK(FreezeLimit(5, false) == 5 * kTicksPerSecond);
+	CHECK(FreezeLimit(0, true) == kBlankTapeEnd);
+	CHECK(FreezeLimit(5, true) == kBlankTapeEnd);
+}
+
+TEST_CASE("Skipping blank parts carries on past a short limit and stops after five minutes")
+{
+	using Action = FreezeCut::Action;
+	const std::int64_t limit = FreezeLimit(5, true);
+	FreezeCut cut;
+	CHECK(cut.Next(false, kTicksPerSecond, limit) == Action::Write);
+	for (int second = 1; second < 300; ++second) {
+		REQUIRE(cut.Next(true, kTicksPerSecond, limit) == Action::Skip);
+	}
+	CHECK(cut.Held() == 299 * kTicksPerSecond);
+	CHECK(cut.Next(true, kTicksPerSecond, limit) == Action::Stop);
+	CHECK(cut.Next(false, kTicksPerSecond, limit) == Action::Write);
+	CHECK(cut.Held() == 0);
+}
+
+TEST_CASE("Frames left out before the picture first moves are counted as skipped")
+{
+	FreezeCut cut;
+	CHECK(cut.Next(true, 20, 30) == FreezeCut::Action::Skip);
+	CHECK(cut.Next(true, 20, 30) == FreezeCut::Action::Skip);
+	CHECK(cut.Held() == 40);
+}

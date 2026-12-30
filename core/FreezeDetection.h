@@ -29,6 +29,23 @@ private:
 	std::optional<std::uint32_t> m_previousTimecode;
 };
 
+// Frame durations and limits are in 100 ns units.
+inline constexpr std::int64_t kTicksPerSecond = 10'000'000;
+
+// With blank parts being skipped, a freeze this long is taken to be the end of
+// the tape. Spec: docs/spec/skip-blank.md
+inline constexpr std::int64_t kBlankTapeEnd = 5 * 60 * kTicksPerSecond;
+
+// The freeze that ends a capture; 0 means frozen frames are written like any
+// other. signalLossSeconds is the "Stop when the signal ends" setting.
+inline std::int64_t FreezeLimit(int signalLossSeconds, bool skipBlankParts)
+{
+	if (skipBlankParts) {
+		return kBlankTapeEnd;
+	}
+	return signalLossSeconds > 0 ? signalLossSeconds * kTicksPerSecond : 0;
+}
+
 // What a capture does with each frame while frozen frames are being left out.
 class FreezeCut {
 public:
@@ -44,12 +61,12 @@ public:
 			m_held = 0;
 			return Action::Write;
 		}
-		if (!m_moved) {
-			return Action::Skip;
-		}
 		m_held += duration;
-		return m_held >= limit ? Action::Stop : Action::Skip;
+		return m_moved && m_held >= limit ? Action::Stop : Action::Skip;
 	}
+
+	// How long frames have been left out in a row.
+	std::int64_t Held() const { return m_held; }
 
 	// Call between captures.
 	void Reset()

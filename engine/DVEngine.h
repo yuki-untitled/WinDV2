@@ -56,6 +56,9 @@ public:
 	// signal, e.g. at the end of the tape. 0 keeps waiting. The same setting
 	// leaves frozen frames out and stops after a freeze this long.
 	std::atomic<int> m_signalLossSeconds{0};
+	// Capture: leave blank stretches of tape out and carry on; only a very long
+	// one ends the capture.
+	std::atomic<bool> m_skipBlankParts{false};
 
 	// The window the preview is drawn into; takes effect at the next Build*().
 	void SetPreviewWindow(HWND hWnd) { m_previewWnd = hWnd; }
@@ -65,6 +68,8 @@ public:
 	State GetState() const { return m_state; }
 	long GetDropped() const { return m_dropped; }
 	std::size_t GetQueueLoad() const;
+	// The capture has been leaving a blank stretch of tape out for a while.
+	bool IsSkippingBlank() const { return m_skippingBlank; }
 	long GetCounter() const { return m_counter; }
 	// Frames written to the file currently being captured; -1 when idle.
 	long GetFileFrameCount() const { return m_fileFrameCount; }
@@ -140,5 +145,6 @@ private:
 	std::atomic<REFERENCE_TIME> m_captureTime{0};
 	std::atomic<std::time_t> m_dvTime{0};
 	std::atomic<long> m_framesReceived{0};
+	std::atomic<bool> m_skippingBlank{false};
 	std::atomic<StopReason> m_stopReason{StopReason::None};
 };

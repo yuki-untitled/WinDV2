@@ -72,7 +72,14 @@
                             </StackPanel>
                             <TextBlock TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}"
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                       Text="Finishes the capture on its own when no video has arrived, or the picture has stayed frozen, for this long, for example at the end of the recorded part of a tape. Frozen frames are left out of the file. Leave it off if your tapes have blank gaps between recordings." />
+                                       Text="Finishes the capture on its own when no video has arrived, or the picture has stayed frozen, for this long, for example at the end of the recorded part of a tape. Frozen frames are left out of the file. If your tapes have blank gaps between recordings, use the option below instead." />
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <ToggleSwitch x:Name="SkipBlankSwitch" Header="Skip blank parts and keep capturing" />
+                            <TextBlock TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Text="Leaves blank stretches of tape out of the file and carries on to the next recording. The capture finishes after 5 minutes of blank tape." />
                         </StackPanel>
 
                         <Grid ColumnSpacing="16">

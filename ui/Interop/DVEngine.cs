@@ -22,7 +22,8 @@ public readonly record struct EngineStatus(
     StopReason StopReason,
     long Time,
     long DvTime,
-    int FileFrameCount);
+    int FileFrameCount,
+    bool SkippingBlank);
 
 public sealed record EngineOptions(
     bool Type2Avi,
@@ -33,7 +34,8 @@ public sealed record EngineOptions(
     bool DeckFollowsPipeline,
     int SignalLossSeconds,
     int PreviewVolume,
-    bool PreviewMuted);
+    bool PreviewMuted,
+    bool SkipBlankParts);
 
 public sealed record ParsedCommandLine(CommandLineMode Mode, bool ExitOnFinish, long Duration, string Files);
 
@@ -195,13 +197,14 @@ public sealed unsafe class DvEngine : IDisposable
     {
         if (_handle == 0)
         {
-            return new EngineStatus(EngineState.Idle, DeckMode.Unknown, false, 0, -1, 0, 0, 0, StopReason.None, -1, 0, -1);
+            return new EngineStatus(EngineState.Idle, DeckMode.Unknown, false, 0, -1, 0, 0, 0, StopReason.None, -1, 0, -1,
+                false);
         }
 
         NativeMethods.GetStatus(_handle, out var s);
         return new EngineStatus((EngineState)s.State, (DeckMode)s.DeckMode, s.CanControlDeck != 0, s.Dropped,
             s.Counter, s.QueueLoad, s.QueueCapacity, s.FramesReceived, (StopReason)s.StopReason, s.Time, s.DVTime,
-            s.FileFrameCount);
+            s.FileFrameCount, s.SkippingBlank != 0);
     }
 
     public void SetOptions(EngineOptions options)
@@ -217,6 +220,7 @@ public sealed unsafe class DvEngine : IDisposable
             SignalLossSeconds = options.SignalLossSeconds,
             PreviewVolume = options.PreviewVolume,
             PreviewMuted = options.PreviewMuted ? 1 : 0,
+            SkipBlankParts = options.SkipBlankParts ? 1 : 0,
         };
         NativeMethods.SetOptions(_handle, in native);
     }

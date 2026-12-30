@@ -304,6 +304,9 @@ They are done now:
   recorded part of a tape, the capture finishes by itself. Frozen frames are left
   out of the file. It only triggers after a moving picture has arrived, so starting
   REC before the tape rolls is safe.
+- **Skip blank parts** (optional, in Settings). Blank stretches of tape are left out
+  and the capture carries on to the next recording. It finishes after 5 minutes of
+  blank tape.
 - **Only DV devices are listed.** Webcams and other video sources are left out. A DV
   device is recognised by its FireWire AV/C bus, and if none is found, every device
   is listed.

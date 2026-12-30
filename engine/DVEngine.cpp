@@ -21,7 +21,8 @@ constexpr std::size_t kQueueFrames = 100;
 constexpr std::chrono::milliseconds kSignalPoll{250};
 // Free space is checked about once a second of video.
 constexpr int kDiskCheckFrames = 25;
-constexpr REFERENCE_TIME kTicksPerSecond = 10'000'000;
+// A skip shorter than this isn't worth mentioning.
+constexpr REFERENCE_TIME kSkipNotice = 2 * windv::kTicksPerSecond;
 
 // Free bytes available to this user where a capture with this base name goes,
 // or nullopt if that can't be found out (the capture then just carries on).
@@ -129,6 +130,7 @@ void DVEngine::Destroy()
 	m_time = -1;
 	m_captureTime = 0;
 	m_framesReceived = 0;
+	m_skippingBlank = false;
 	m_stopReason = StopReason::None;
 }
 
@@ -350,6 +352,7 @@ void DVEngine::CaptureLoop()
 			std::scoped_lock lock(m_mutex);
 			captureFile = m_target.filename;
 			framesSinceDiskCheck = kDiskCheckFrames; // check straight away
+			m_skippingBlank = false;
 		}
 		wasCapturing = capturing;
 
@@ -393,8 +396,11 @@ void DVEngine::CaptureLoop()
 
 		if (m_state == Capturing) {
 			m_dropped = m_dvInput->GetDroppedFrames() - dropped;
-			const REFERENCE_TIME freezeLimit = (std::max)(m_signalLossSeconds.load(), 0) * kTicksPerSecond;
+			// Spec: docs/spec/skip-blank.md
+			const bool skipBlank = m_skipBlankParts;
+			const REFERENCE_TIME freezeLimit = windv::FreezeLimit(m_signalLossSeconds, skipBlank);
 			const auto action = freezeCut.Next(frozen, frame->duration, freezeLimit);
+			m_skippingBlank = skipBlank && freezeCut.Held() >= kSkipNotice;
 			if (action == windv::FreezeCut::Action::Stop) {
 				FinishWriter();
 				FinishOnItsOwn(Capturing, StopReason::PictureFrozen);
@@ -436,6 +442,7 @@ void DVEngine::CaptureLoop()
 			}
 		} else {
 			freezeCut.Reset();
+			m_skippingBlank = false;
 			FinishWriter();
 			dropped = m_dvInput->GetDroppedFrames();
 			if (m_state != Finished) {

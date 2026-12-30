@@ -45,6 +45,8 @@ public sealed class SettingsStore
     /// <summary>Stop capturing after this many seconds without a DV signal (end of tape); 0 = never.</summary>
     public int SignalLossSeconds { get; set; }
     public const int DefaultSignalLossSeconds = 10;
+    /// <summary>Leave blank stretches of tape out and keep capturing.</summary>
+    public bool SkipBlankParts { get; set; }
 
     // Record
     public string RecordDevice { get; set; } = DefaultDevice;
@@ -95,6 +97,7 @@ public sealed class SettingsStore
         settings.SuffixDigits = Math.Clamp(GetInt(capture, "SuffixDigits", 2), 0, 4);
         // New in WinDV 2; the original ignores it.
         settings.SignalLossSeconds = Math.Clamp(GetInt(capture, "StopOnSignalLoss", 0), 0, 3600);
+        settings.SkipBlankParts = GetInt(capture, "SkipBlankParts", 0) > 0;
 
         settings.RecordDevice = GetString(record, "DVDevice", DefaultDevice);
         settings.RecordFile = GetString(record, "File", "");
@@ -137,6 +140,7 @@ public sealed class SettingsStore
                 RegistryValueKind.String);
             SetInt(capture, "SuffixDigits", SuffixDigits);
             SetInt(capture, "StopOnSignalLoss", SignalLossSeconds);
+            SetInt(capture, "SkipBlankParts", SkipBlankParts ? 1 : 0);
         }
         using (RegistryKey record = root.CreateSubKey("Record"))
         {

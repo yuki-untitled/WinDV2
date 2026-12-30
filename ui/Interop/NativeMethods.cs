@@ -89,6 +89,7 @@ internal struct NativeStatus
     public int FramesReceived;
     public int StopReason;
     public int FileFrameCount;
+    public int SkippingBlank;
     public long Time;
     public long DVTime;
 }
@@ -105,6 +106,7 @@ internal struct NativeOptions
     public int SignalLossSeconds;
     public int PreviewVolume;
     public int PreviewMuted;
+    public int SkipBlankParts;
 }
 
 [StructLayout(LayoutKind.Sequential)]

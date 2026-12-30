@@ -16,9 +16,10 @@ public sealed partial class MainViewModel
                     "(end of the tape?), so the capture was stopped and the file saved.", InfoBarSeverity.Informational);
                 break;
             case StopReason.PictureFrozen: // Spec: docs/spec/tape-end-freeze.md
-                ShowMessage("Capture finished",
-                    $"The picture stayed frozen for {_settings.SignalLossSeconds} seconds (end of the tape?), so " +
-                    "the capture was stopped and the file saved without the frozen part.",
+                ShowMessage("Capture finished", _settings.SkipBlankParts
+                    ? "The tape was blank for 5 minutes (end of the tape?), so the capture was stopped and the file saved."
+                    : $"The picture stayed frozen for {_settings.SignalLossSeconds} seconds (end of the tape?), so " +
+                      "the capture was stopped and the file saved without the frozen part.",
                     InfoBarSeverity.Informational);
                 break;
             case StopReason.DiskFull:
@@ -61,7 +62,7 @@ public sealed partial class MainViewModel
         UpdateFileFrameProgress(s);
         if (!IsBusy || s.State != EngineState.Idle)
         {
-            StatusText = StateText(s.State, s.StopReason);
+            StatusText = StateText(s.State, s.StopReason, s.SkippingBlank);
         }
 
         UpdateDiskSpace();
@@ -127,9 +128,10 @@ public sealed partial class MainViewModel
         SignalText = !live ? "" : HasSignal ? "Signal" : "No signal";
     }
 
-    private string StateText(EngineState state, StopReason reason) => state switch
+    private string StateText(EngineState state, StopReason reason, bool skippingBlank) => state switch
     {
         EngineState.CapturePaused => "Live. Press REC to capture.",
+        EngineState.Capturing when skippingBlank => "Skipping a blank part of the tape...",
         EngineState.Capturing => "Capturing to disk",
         EngineState.RecordPaused => "Ready. Press Play to record to tape.",
         EngineState.Recording => "Recording to tape",

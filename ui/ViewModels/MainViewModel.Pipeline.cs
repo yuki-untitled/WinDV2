@@ -153,7 +153,8 @@ public sealed partial class MainViewModel
             DeckFollowsPipeline: IsRecordTool && _settings.DeckControl,
             _settings.SignalLossSeconds,
             PreviewVolume,
-            PreviewMuted));
+            PreviewMuted,
+            _settings.SkipBlankParts));
     }
 
     /// <summary>

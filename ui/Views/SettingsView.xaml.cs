@@ -48,6 +48,7 @@ public sealed partial class SettingsView : UserControl
             ? settings.SignalLossSeconds
             : SettingsStore.DefaultSignalLossSeconds;
         SignalLossBox.IsEnabled = SignalLossSwitch.IsOn;
+        SkipBlankSwitch.IsOn = settings.SkipBlankParts;
 
         DateFormatBox.Items.Clear();
         DateFormatBox.Items.Add(settings.DateTimeFormat);
@@ -183,6 +184,7 @@ public sealed partial class SettingsView : UserControl
         _settings.SignalLossSeconds = SignalLossSwitch.IsOn
             ? Math.Min(ReadNumber(SignalLossBox, 1, SettingsStore.DefaultSignalLossSeconds), 3600)
             : 0;
+        _settings.SkipBlankParts = SkipBlankSwitch.IsOn;
         _settings.UseDateTimeFormat(format);
         _settings.SuffixDigits = Math.Max(DigitsBox.SelectedIndex, 0);
         _settings.AviPrefix = PrefixBox.Text.Trim();

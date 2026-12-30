@@ -98,6 +98,7 @@ typedef struct windv_status {
 	int32_t framesReceived; /* frames from the source since the pipeline was built */
 	int32_t stopReason;     /* windv_stop_reason: why state became WINDV_FINISHED */
 	int32_t fileFrameCount; /* frames written to the current file; -1 when idle */
+	int32_t skippingBlank;  /* capture: a blank stretch of tape is being left out */
 	int64_t time;           /* position in 100 ns units; -1 when idle */
 	int64_t dvTime;         /* camcorder recording time (time_t, local); 0 if unknown */
 } windv_status;
@@ -112,6 +113,7 @@ typedef struct windv_options {
 	int32_t signalLossSeconds;      /* capture: stop after N s without a DV signal; 0 = never */
 	int32_t previewVolume;          /* preview: 0-100 */
 	int32_t previewMuted;           /* preview: mute the audio */
+	int32_t skipBlankParts;         /* capture: leave blank tape out and carry on */
 } windv_options;
 
 /* Same values as DVEngine::StopReason. */
