@@ -87,7 +87,9 @@ public sealed partial class MainViewModel
     // (s.Time is a REFERENCE_TIME in 100 ns units, i.e. exactly a TimeSpan tick).
     private void UpdateFileFrameProgress(EngineStatus s)
     {
-        if (s.State != EngineState.Capturing || s.FileFrameCount < 0 || _settings.MaxAviFrames <= 0)
+        // With a chapter list the file isn't split, so there is no limit to approach.
+        if (s.State != EngineState.Capturing || s.FileFrameCount < 0 || _settings.MaxAviFrames <= 0 ||
+            _settings.ChapterList)
         {
             FileFrameFill = 0;
             FileFrameText = "";

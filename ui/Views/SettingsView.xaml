@@ -39,6 +39,14 @@
                             <RadioButton Content="Type 2: separate video and audio streams (vids + auds). Most editors prefer this." />
                         </RadioButtons>
 
+                        <StackPanel Spacing="4">
+                            <ToggleSwitch x:Name="ChapterListSwitch" Header="One file with a chapter list"
+                                          Toggled="ChapterListSwitch_Toggled" />
+                            <TextBlock TextWrapping="Wrap" Style="{StaticResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Text="Keeps each capture in one file and notes where the recording time jumps (by more than the seconds below) in a .chapters.txt file next to it, for FFmpeg to add as chapters." />
+                        </StackPanel>
+
                         <Grid ColumnSpacing="16" RowSpacing="4">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />

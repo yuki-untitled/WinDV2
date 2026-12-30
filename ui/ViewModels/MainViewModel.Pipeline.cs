@@ -160,7 +160,8 @@ public sealed partial class MainViewModel
             _settings.SignalLossSeconds,
             PreviewVolume,
             PreviewMuted,
-            _settings.SkipBlankParts));
+            _settings.SkipBlankParts,
+            _settings.ChapterList));
     }
 
     /// <summary>

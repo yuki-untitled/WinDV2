@@ -309,6 +309,10 @@ They are done now:
   blank tape.
 - **From start.** One button on the capture tab rewinds the tape and then captures it
   from the beginning. Stop gives up while the tape is still rewinding.
+- **One file with a chapter list** (optional, in Settings). The whole capture stays in
+  one AVI, and the places where the recording time jumps are written to a
+  `.chapters.txt` file next to it. FFmpeg can add them as chapters when converting:
+  `ffmpeg -i tape.avi -i tape.chapters.txt -map_metadata 1 -map_chapters 1 tape.mp4`
 - **Only DV devices are listed.** Webcams and other video sources are left out. A DV
   device is recognised by its FireWire AV/C bus, and if none is found, every device
   is listed.

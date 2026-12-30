@@ -49,6 +49,8 @@ public sealed partial class SettingsView : UserControl
             : SettingsStore.DefaultSignalLossSeconds;
         SignalLossBox.IsEnabled = SignalLossSwitch.IsOn;
         SkipBlankSwitch.IsOn = settings.SkipBlankParts;
+        ChapterListSwitch.IsOn = settings.ChapterList;
+        MaxFramesBox.IsEnabled = !settings.ChapterList;
 
         DateFormatBox.Items.Clear();
         DateFormatBox.Items.Add(settings.DateTimeFormat);
@@ -112,6 +114,9 @@ public sealed partial class SettingsView : UserControl
 
     private void SignalLossSwitch_Toggled(object sender, RoutedEventArgs e) =>
         SignalLossBox.IsEnabled = SignalLossSwitch.IsOn;
+
+    private void ChapterListSwitch_Toggled(object sender, RoutedEventArgs e) =>
+        MaxFramesBox.IsEnabled = !ChapterListSwitch.IsOn;
 
     private void MaxFramesBox_ValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args) =>
         UpdateMaxFramesEstimate();
@@ -185,6 +190,7 @@ public sealed partial class SettingsView : UserControl
             ? Math.Min(ReadNumber(SignalLossBox, 1, SettingsStore.DefaultSignalLossSeconds), 3600)
             : 0;
         _settings.SkipBlankParts = SkipBlankSwitch.IsOn;
+        _settings.ChapterList = ChapterListSwitch.IsOn;
         _settings.UseDateTimeFormat(format);
         _settings.SuffixDigits = Math.Max(DigitsBox.SelectedIndex, 0);
         _settings.AviPrefix = PrefixBox.Text.Trim();

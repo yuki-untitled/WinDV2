@@ -409,7 +409,9 @@ void DVEngine::CaptureLoop()
 				continue; // a frozen frame: not written, and not counted
 			}
 
-			if (m_aviWriter &&
+			// Spec: docs/spec/chapters.md
+			// A file with a chapter list is never split: its scenes go in the list.
+			if (m_aviWriter && !m_aviWriter->m_chapters &&
 			    windv::ShouldStartNewFile(m_fileFrameCount, m_maxAVIFrames, time.jump, m_discontinuityThreshold)) {
 				FinishWriter();
 			}
@@ -421,11 +423,21 @@ void DVEngine::CaptureLoop()
 				}
 				m_aviWriter = std::make_unique<CAVIWriter>(target.filename, target.dtformat, target.ndigits, dvTime,
 				                                           m_type2AVI, type);
+				if (m_chapterList) {
+					m_aviWriter->m_chapters.emplace();
+				}
 				m_fileFrameCount = 0;
 				counter = 0;
 			}
+			auto& chapters = m_aviWriter->m_chapters;
+			if (chapters) {
+				chapters->Observe(dvTime, m_discontinuityThreshold);
+			}
 			if (windv::ShouldKeepFrame(counter, m_everyNth)) {
 				m_aviWriter->HandleFrame(frame->duration, frame->data);
+				if (chapters) {
+					chapters->Written(frame->duration);
+				}
 				++m_fileFrameCount;
 			}
 			if (dvTime > 0 && m_aviWriter->m_dvTime <= 0) {

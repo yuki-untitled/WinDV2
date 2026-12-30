@@ -35,7 +35,8 @@ public sealed record EngineOptions(
     int SignalLossSeconds,
     int PreviewVolume,
     bool PreviewMuted,
-    bool SkipBlankParts);
+    bool SkipBlankParts,
+    bool ChapterList);
 
 public sealed record ParsedCommandLine(CommandLineMode Mode, bool ExitOnFinish, long Duration, string Files);
 
@@ -221,6 +222,7 @@ public sealed unsafe class DvEngine : IDisposable
             PreviewVolume = options.PreviewVolume,
             PreviewMuted = options.PreviewMuted ? 1 : 0,
             SkipBlankParts = options.SkipBlankParts ? 1 : 0,
+            ChapterList = options.ChapterList ? 1 : 0,
         };
         NativeMethods.SetOptions(_handle, in native);
     }

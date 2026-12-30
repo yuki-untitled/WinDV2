@@ -59,6 +59,9 @@ public:
 	// Capture: leave blank stretches of tape out and carry on; only a very long
 	// one ends the capture.
 	std::atomic<bool> m_skipBlankParts{false};
+	// Capture: keep one file per capture and write its scenes to a chapter list,
+	// instead of splitting on scene changes and length.
+	std::atomic<bool> m_chapterList{false};
 
 	// The window the preview is drawn into; takes effect at the next Build*().
 	void SetPreviewWindow(HWND hWnd) { m_previewWnd = hWnd; }

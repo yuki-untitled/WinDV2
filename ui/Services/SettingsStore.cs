@@ -47,6 +47,8 @@ public sealed class SettingsStore
     public const int DefaultSignalLossSeconds = 10;
     /// <summary>Leave blank stretches of tape out and keep capturing.</summary>
     public bool SkipBlankParts { get; set; }
+    /// <summary>One file per capture, with its scenes in a chapter list (docs/spec/chapters.md).</summary>
+    public bool ChapterList { get; set; }
 
     // Record
     public string RecordDevice { get; set; } = DefaultDevice;
@@ -98,6 +100,7 @@ public sealed class SettingsStore
         // New in WinDV 2; the original ignores it.
         settings.SignalLossSeconds = Math.Clamp(GetInt(capture, "StopOnSignalLoss", 0), 0, 3600);
         settings.SkipBlankParts = GetInt(capture, "SkipBlankParts", 0) > 0;
+        settings.ChapterList = GetInt(capture, "ChapterList", 0) > 0;
 
         settings.RecordDevice = GetString(record, "DVDevice", DefaultDevice);
         settings.RecordFile = GetString(record, "File", "");
@@ -141,6 +144,7 @@ public sealed class SettingsStore
             SetInt(capture, "SuffixDigits", SuffixDigits);
             SetInt(capture, "StopOnSignalLoss", SignalLossSeconds);
             SetInt(capture, "SkipBlankParts", SkipBlankParts ? 1 : 0);
+            SetInt(capture, "ChapterList", ChapterList ? 1 : 0);
         }
         using (RegistryKey record = root.CreateSubKey("Record"))
         {

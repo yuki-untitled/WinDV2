@@ -8,6 +8,9 @@
 #include "FileFind.h"
 #include "TimeFormat.h"
 
+#include <filesystem>
+#include <fstream>
+
 namespace {
 
 // Next free capture filename for base + formatted date (see CaptureNaming.h).
@@ -23,6 +26,18 @@ std::wstring NextCaptureFilename(const std::wstring& base, const std::wstring& d
 		existing.push_back(file.name);
 	}
 	return windv::NextCaptureFilename(stem, ndigits, existing);
+}
+
+// Spec: docs/spec/chapters.md
+void WriteChapterList(const windv::ChapterList& chapters, const std::wstring& videoFile)
+{
+	const std::wstring listFile = windv::ChapterListFilename(videoFile);
+	std::ofstream out(std::filesystem::path(listFile), std::ios::binary | std::ios::trunc);
+	out << chapters.Metadata();
+	out.close();
+	if (!out) {
+		throw DShowError(L"Can't write the chapter list " + listFile + L" (the video itself was saved)");
+	}
 }
 
 } // namespace
@@ -87,5 +102,8 @@ void CAVIWriter::Finish()
 	const std::wstring filename = NextCaptureFilename(m_base, m_dtformat, m_ndigits, m_dvTime);
 	if (!MoveFileExW(m_tmpfile.c_str(), filename.c_str(), 0)) {
 		throw DShowError(L"Can't rename " + m_tmpfile + L" to " + filename, HRESULT_FROM_WIN32(GetLastError()));
+	}
+	if (m_chapters && !m_chapters->Empty()) {
+		WriteChapterList(*m_chapters, filename);
 	}
 }

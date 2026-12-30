@@ -2,7 +2,10 @@
 #pragma once
 
 #include "DShowBase.h"
+#include "ChapterList.h"
 #include "OutputGraph.h"
+
+#include <optional>
 
 // Writes one AVI file. The file is written under a temporary "~" name and moved
 // to its final name in Finish(), once the DV timestamp for the name is known.
@@ -12,10 +15,14 @@ public:
 	           const CMediaType& type);
 	~CAVIWriter() override;
 
-	// Flushes the file and renames it. Throws DShowError if the rename fails.
+	// Flushes the file, renames it and writes its chapter list, if it has one.
+	// Throws DShowError if the rename or the list fails.
 	void Finish();
 
 	std::time_t m_dvTime; // used for the final name; 0 means "now"
+	// Set by the capture to have a list written next to the file.
+	// Spec: docs/spec/chapters.md
+	std::optional<windv::ChapterList> m_chapters;
 
 private:
 	std::wstring m_tmpfile, m_base, m_dtformat;
