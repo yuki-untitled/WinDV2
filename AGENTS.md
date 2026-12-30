@@ -122,7 +122,8 @@ If a VS install is needed: `vs_installer.exe ... --passive` fails with **exit co
   `windows.h` types in its headers. It contains DV timestamp parsing (`DVTimecode`),
   capture file numbering and base names (`CaptureNaming`), safe `strftime`
   (`TimeFormat`), argv parsing (`CommandLine`), the `FrameQueue` ring buffer and the
-  VCR button logic (`TransportLogic`). Anything testable without hardware belongs here,
+  VCR button logic (`TransportLogic`) and the per-frame capture decisions
+  (`CaptureRules`). Anything testable without hardware belongs here,
   with tests in `tests/`.
 - `engine/` (**WinDVEngine**) is the DirectShow engine: Win32 + ATL, **no MFC** (use
   `std::wstring`, not `CString`). Every file includes `DShowBase.h` first (it is the
@@ -146,7 +147,8 @@ If a VS install is needed: `vs_installer.exe ... --passive` fails with **exit co
   *DVControlEnabled* setting is on.
 - `ui/` (**WinDV.UI**, C#, WinUI 3, .NET 10, Windows App SDK, unpackaged and
   self-contained): `Interop/DVEngine` wraps the DLL, and `MainViewModel` holds the
-  state, the commands and a 200 ms status poll. `RunAsync` runs one pipeline action at
+  state, the commands and a 200 ms status poll (it and `MainWindow` are partial classes
+  split into one file per role, such as `MainViewModel.Status.cs`). `RunAsync` runs one pipeline action at
   a time; on failure it resets the pipeline and shows the first error (as the retired
   MFC app's `Guarded` did). Use `[ObservableProperty]` on **partial properties**, not fields:
   field-based ones trigger an AOT/WinRT warning, which is an error under
