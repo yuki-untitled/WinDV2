@@ -13,6 +13,7 @@ namespace WinDV.Services;
 public sealed class SettingsStore
 {
     private const string KeyPath = @"Software\Petr Mourek\WinDV 1.2";
+    private const string UpdatesKeyName = "UpdatesWinDV3";
     private const string DefaultDevice = "Microsoft DV Camera and VCR";
     private const string DefaultFormatHistory =
         "%y-%m-%d_%H-%M-%S\n%Y-%m-%d_%H-%M\n%Y-%m-%d_%H-%M-%S\n%Y%m%d-%H%M%S\n%a_%H-%M-%S";
@@ -59,7 +60,8 @@ public sealed class SettingsStore
     public string AviSuffix { get; set; } = "";
     public bool RecordPreview { get; set; } = true;
 
-    // Updates (new in WinDV 2; the MFC app ignores this subkey)
+    // Updates. In a subkey of WinDV 3's own: WinDV 2 shares the rest of the settings,
+    // and would announce this app's versions as its own (docs/spec/release-3.0.md).
     public bool CheckForUpdates { get; set; } = true;
     /// <summary>Unix time of the last successful check; checked at most once a day.</summary>
     public long LastUpdateCheck { get; set; }
@@ -77,7 +79,7 @@ public sealed class SettingsStore
         using RegistryKey? main = root?.OpenSubKey("MainWindow");
         using RegistryKey? capture = root?.OpenSubKey("Capture");
         using RegistryKey? record = root?.OpenSubKey("Record");
-        using RegistryKey? updates = root?.OpenSubKey("Updates");
+        using RegistryKey? updates = root?.OpenSubKey(UpdatesKeyName);
 
         settings.WindowX = GetInt(main, "X", 0);
         settings.WindowY = GetInt(main, "Y", 0);
@@ -158,7 +160,7 @@ public sealed class SettingsStore
             record.SetValue("AVISuffix", AviSuffix, RegistryValueKind.String);
             SetInt(record, "Preview", RecordPreview ? 1 : 0);
         }
-        using (RegistryKey updates = root.CreateSubKey("Updates"))
+        using (RegistryKey updates = root.CreateSubKey(UpdatesKeyName))
         {
             SetInt(updates, "CheckForUpdates", CheckForUpdates ? 1 : 0);
             updates.SetValue("LastCheck", LastUpdateCheck, RegistryValueKind.QWord);

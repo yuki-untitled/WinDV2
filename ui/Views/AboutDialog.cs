@@ -6,7 +6,8 @@ namespace WinDV.Views;
 
 internal static class AboutDialog
 {
-    public const string ProjectUrl = "https://github.com/mak0t0san/WinDV2";
+    public const string ProjectUrl = "https://github.com/yuki-untitled/WinDV2";
+    private const string UpstreamUrl = "https://github.com/mak0t0san/WinDV2";
     private const string OriginalUrl = "http://windv.mourek.cz/";
 
     public static ContentDialog Create()
@@ -24,8 +25,15 @@ internal static class AboutDialog
                 Environment.Is64BitProcess ? "64-bit" : "32-bit"),
         });
         version.Inlines.Add(new LineBreak());
-        version.Inlines.Add(Link(ProjectUrl, "github.com/mak0t0san/WinDV2"));
+        version.Inlines.Add(Link(ProjectUrl, "github.com/yuki-untitled/WinDV2"));
         text.Blocks.Add(version);
+
+        // Spec: docs/spec/release-3.0.md
+        var upstream = new Paragraph { Margin = new Thickness(0, 12, 0, 0) };
+        upstream.Inlines.Add(new Run { Text = Strings.AboutDerivative });
+        upstream.Inlines.Add(new LineBreak());
+        upstream.Inlines.Add(Link(UpstreamUrl, "github.com/mak0t0san/WinDV2"));
+        text.Blocks.Add(upstream);
 
         var thanks = new Paragraph { Margin = new Thickness(0, 12, 0, 0) };
         thanks.Inlines.Add(new Run

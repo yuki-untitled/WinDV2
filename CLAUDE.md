@@ -1,6 +1,7 @@
 # CLAUDE.md
 
-WinDV 2 (by Makoto, <https://github.com/mak0t0san/WinDV2>; based on Petr Mourek's WinDV
+WinDV 3 (by yuki-untitled, <https://github.com/yuki-untitled/WinDV2>; an unofficial derivative of
+[WinDV 2 by Makoto](https://github.com/mak0t0san/WinDV2), based on Petr Mourek's WinDV
 1.2.3): DV capture/record over FireWire. Originally Visual C++ 6 MFC + DirectShow,
 now a C++20 DirectShow engine with a C# WinUI 3 front end (`ui/`). The original MFC
 dialog was kept alongside it (`app/`) until the WinUI app was hardware-tested; it has
@@ -48,10 +49,8 @@ The solution's `Win32` platform maps to `x86` for the C# project, and the csproj
 back to `Win32` (`NativePlatform`) to build and copy the right `WinDV.Native.dll`.
 CI (`.github/workflows/build.yml`) builds both platforms on `windows-2025-vs2026`, runs
 the tests and uploads zipped apps. Pushing a `vX.Y.Z` tag publishes a GitHub release,
-using `.github/release-notes/vX.Y.Z.md` as the notes if that file exists. Its `winget`
-job then opens a PR at `microsoft/winget-pkgs` for package `Makoto.WinDV2` (installers
-only), using the `WINGET_TOKEN` secret and the `mak0t0san/winget-pkgs` fork; without the
-secret the job is skipped. The version
+using `.github/release-notes/vX.Y.Z.md` as the notes if that file exists. There is no winget
+submission. The version
 lives in `ui/WinDV.csproj` (`<Version>`). A tag build overrides it with the tag's
 version.
 
@@ -155,8 +154,8 @@ If a VS install is needed: `vs_installer.exe ... --passive` fails with **exit co
   `TreatWarningsAsErrors`. `Services/UpdateChecker` is the app's only *unprompted* network
   access: at most once a day (or on demand, from Settings' "Check Now") it reads the
   latest release's tag and asset list from the GitHub API (`JsonDocument`, since
-  reflection-based JSON doesn't work under AOT). Its state lives in the `Updates`
-  registry subkey, which only the WinUI app uses. Clicking "Update Now" on the resulting
+  reflection-based JSON doesn't work under AOT). Its state lives in the
+  `UpdatesWinDV3` registry subkey, apart from WinDV 2's, which shares the other settings. Clicking "Update Now" on the resulting
   banner is a second, explicitly user-initiated network path: `Services/UpdateInstaller`
   downloads the matching `WinDV-<version>-<arch>-Setup.exe` and runs it silently via
   `Services/InstallInfo.IsInstalledCopy()` (only offered for installed copies, never the

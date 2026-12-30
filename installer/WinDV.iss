@@ -6,7 +6,8 @@
 ;   /DOutputDir=<folder>
 ;
 ; Installs per user by default (no admin prompt) into
-; %LocalAppData%\Programs\WinDV; the first page offers an all-users install.
+; %LocalAppData%\Programs\WinDV3; the first page offers an all-users install.
+; Spec: docs/spec/release-3.0.md
 ; The settings in HKCU\Software\Petr Mourek are shared with the MFC app and the
 ; original WinDV, so this script must never remove them on uninstall.
 
@@ -27,19 +28,20 @@
 #endif
 
 [Setup]
-; One AppId for both architectures: installing one replaces the other.
-AppId={{9D543489-B23F-4B57-ABCD-CA1B11302AF5}
-; "WinDV 2", so the Start menu and Settings > Apps tell it apart from an
-; installed original WinDV (winget's PetrMourek.WinDV is also called "WinDV").
-AppName=WinDV 2
+; One AppId for both architectures: installing one replaces the other. It differs
+; from WinDV 2's, so this installs next to it and never replaces it.
+AppId={{F0FDC523-F2D0-46E1-934E-431747E776CF}
+; "WinDV 3", so the Start menu and Settings > Apps tell it apart from an
+; installed WinDV 2 or original WinDV.
+AppName=WinDV 3
 AppVersion={#AppVersion}
-AppPublisher=Makoto
-AppPublisherURL=https://github.com/mak0t0san/WinDV2
-AppSupportURL=https://github.com/mak0t0san/WinDV2/issues
-AppUpdatesURL=https://github.com/mak0t0san/WinDV2/releases
-AppCopyright=Copyright (c) 2026 Makoto. Original WinDV (c) 2002-2003 Petr Mourek.
+AppPublisher=yuki-untitled
+AppPublisherURL=https://github.com/yuki-untitled/WinDV2
+AppSupportURL=https://github.com/yuki-untitled/WinDV2/issues
+AppUpdatesURL=https://github.com/yuki-untitled/WinDV2/releases
+AppCopyright=Copyright (c) 2026 yuki-untitled and Makoto. Original WinDV (c) 2002-2003 Petr Mourek.
 VersionInfoVersion={#FileVersion}
-DefaultDirName={autopf}\WinDV
+DefaultDirName={autopf}\WinDV3
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
@@ -52,7 +54,7 @@ CloseApplications=yes
 WizardStyle=modern
 SetupIconFile=..\ui\Assets\WinDV.ico
 UninstallDisplayIcon={app}\WinDV.exe
-UninstallDisplayName=WinDV 2
+UninstallDisplayName=WinDV 3
 OutputDir={#OutputDir}
 OutputBaseFilename=WinDV-{#AppVersion}-{#Arch}-Setup
 Compression=lzma2/max
@@ -61,34 +63,14 @@ SolidCompression=yes
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
-; Up to 2.2.0 the app shipped with the .NET runtime (not Native AOT): ~390 files the
-; current app doesn't use. Remove them when upgrading such an install, which
-; WinDV.runtimeconfig.json identifies. It is deleted last, because the Check runs
-; again for each entry.
-[InstallDelete]
-Type: files; Name: "{app}\*.dll"; Check: IsDotNetRuntimeInstall
-Type: files; Name: "{app}\*.xbf"; Check: IsDotNetRuntimeInstall
-Type: files; Name: "{app}\createdump.exe"; Check: IsDotNetRuntimeInstall
-Type: filesandordirs; Name: "{app}\Views"; Check: IsDotNetRuntimeInstall
-; The ~85 WinUI language folders (de-DE, sr-Latn-RS, ...); only en-us is reinstalled.
-Type: filesandordirs; Name: "{app}\*-*"; Check: IsDotNetRuntimeInstall
-Type: files; Name: "{app}\WinDV.deps.json"; Check: IsDotNetRuntimeInstall
-Type: files; Name: "{app}\WinDV.runtimeconfig.json"; Check: IsDotNetRuntimeInstall
-
 [Files]
 Source: "{#AppDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\WinDV 2"; Filename: "{app}\WinDV.exe"
-Name: "{autodesktop}\WinDV 2"; Filename: "{app}\WinDV.exe"; Tasks: desktopicon
+Name: "{autoprograms}\WinDV 3"; Filename: "{app}\WinDV.exe"
+Name: "{autodesktop}\WinDV 3"; Filename: "{app}\WinDV.exe"; Tasks: desktopicon
 
 [Run]
 ; No skipifsilent: the self-update flow in ui/Services/UpdateInstaller.cs runs this
 ; installer silently and relies on it to relaunch WinDV once done.
-Filename: "{app}\WinDV.exe"; Description: "{cm:LaunchProgram,WinDV 2}"; Flags: nowait postinstall
-
-[Code]
-function IsDotNetRuntimeInstall: Boolean;
-begin
-  Result := FileExists(ExpandConstant('{app}\WinDV.runtimeconfig.json'));
-end;
+Filename: "{app}\WinDV.exe"; Description: "{cm:LaunchProgram,WinDV 3}"; Flags: nowait postinstall

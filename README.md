@@ -1,15 +1,13 @@
-# WinDV 2
+# WinDV 3
 
 > **This is an unofficial derivative** of [WinDV 2 by Makoto](https://github.com/mak0t0san/WinDV2).
 > It is not affiliated with or supported by the original author, so please don't report
-> problems with this version to them. The download links and build badge below still
-> point to the original project.
+> problems with this version to them.
 >
 > **これは、Makoto さんの [WinDV 2](https://github.com/mak0t0san/WinDV2) をもとにした非公式の派生版です。**
 > 原作者は関与しておらず、サポートもしていません。この版の不具合は原作者に報告しないでください。
-> 下のダウンロードリンクとビルドバッジは、まだ本家を指しています。
 
-[![Build](https://github.com/mak0t0san/WinDV2/actions/workflows/build.yml/badge.svg)](https://github.com/mak0t0san/WinDV2/actions/workflows/build.yml)
+[![Build](https://github.com/yuki-untitled/WinDV2/actions/workflows/build.yml/badge.svg)](https://github.com/yuki-untitled/WinDV2/actions/workflows/build.yml)
 
 A small Windows tool for moving DV video between a camcorder and disk over FireWire
 (IEEE 1394):
@@ -19,23 +17,26 @@ A small Windows tool for moving DV video between a camcorder and disk over FireW
 - **Record**: push AVI files back out to DV tape, optionally concatenating several
   files into one continuous recording.
 
-![WinDV 2 playing a tape from a DV camcorder, with the transport controls and capture settings](docs/screenshot.png)
+![WinDV playing a tape from a DV camcorder, with the transport controls and capture settings](docs/screenshot.png)
 
-WinDV 2 is by Makoto, <https://github.com/mak0t0san/WinDV2>.
+WinDV 3 is by yuki-untitled, <https://github.com/yuki-untitled/WinDV2>.
 
 ## Download
 
-Go to the **[latest release](https://github.com/mak0t0san/WinDV2/releases/latest)** and pick
+Go to the **[latest release](https://github.com/yuki-untitled/WinDV2/releases/latest)** and pick
 one file:
 
 - **`WinDV-x.y.z-x64-Setup.exe`** is the right choice for most people. Run it and
-  **WinDV 2** appears in the Start menu. It installs for your user account only, so it doesn't ask
+  **WinDV 3** appears in the Start menu. It installs for your user account only, so it doesn't ask
   for administrator rights, and you can remove it from *Settings > Apps*.
 - **`WinDV-x.y.z-x64-portable.zip`** needs no installing. Right-click the zip, choose
   *Extract All...*, then run `WinDV.exe` in the extracted folder. (The `app` folder next
   to it holds the rest of the program and must stay there.)
 
 The `x86` files are only for 32-bit Windows.
+
+WinDV 3 installs next to WinDV 2 and doesn't replace it. They share their settings,
+except for the update check.
 
 WinDV tells you when a new version is out. At most once a day, it asks GitHub for the
 number of the latest release and nothing else, and it never downloads anything by
@@ -50,6 +51,30 @@ WinDV was written by **Petr Mourek** (2002–2003, <http://windv.mourek.cz>), an
 decades it has been the tool people reach for to get their DV tapes onto a computer.
 He published its source so that others could build on it, and WinDV 2 is built on it:
 his DV capture engine is still at the heart of this version. Thank you, Petr.
+
+WinDV 3 is built on [WinDV 2](https://github.com/mak0t0san/WinDV2), Makoto's
+modernization of it. Thank you, Makoto.
+
+## What's new in 3.0
+
+Added by WinDV 3 to WinDV 2.6.0:
+
+- **From start.** One button on the capture tab rewinds the tape and then captures it
+  from the beginning. Stop gives up while the tape is still rewinding.
+- **One file with a chapter list** (optional, in Settings). The whole capture stays in
+  one AVI, and the places where the recording time jumps are written to a
+  `.chapters.txt` file next to it. FFmpeg can add them as chapters when converting:
+  `ffmpeg -i tape.avi -i tape.chapters.txt -map_metadata 1 -map_chapters 1 tape.mp4`
+- **Skip blank parts** (optional, in Settings). Blank stretches of tape are left out
+  and the capture carries on to the next recording. It finishes after 5 minutes of
+  blank tape.
+- **A frozen picture ends the capture** too, with "Stop when the signal ends" on, and
+  the frozen frames are left out of the file.
+- **Japanese and English.** The app follows the Windows display language, or the one
+  chosen in Settings (from the next start). Error messages from the DV engine stay
+  in English.
+- **Fixes:** the Browse button for the capture file works in the released app, and the
+  preview shows every frame it can keep up with.
 
 ## What's new in 2.0
 
@@ -304,18 +329,6 @@ They are done now:
   recorded part of a tape, the capture finishes by itself. Frozen frames are left
   out of the file. It only triggers after a moving picture has arrived, so starting
   REC before the tape rolls is safe.
-- **Skip blank parts** (optional, in Settings). Blank stretches of tape are left out
-  and the capture carries on to the next recording. It finishes after 5 minutes of
-  blank tape.
-- **From start.** One button on the capture tab rewinds the tape and then captures it
-  from the beginning. Stop gives up while the tape is still rewinding.
-- **Japanese and English.** The app follows the Windows display language, or the one
-  chosen in Settings (from the next start). Error messages from the DV engine stay
-  in English.
-- **One file with a chapter list** (optional, in Settings). The whole capture stays in
-  one AVI, and the places where the recording time jumps are written to a
-  `.chapters.txt` file next to it. FFmpeg can add them as chapters when converting:
-  `ffmpeg -i tape.avi -i tape.chapters.txt -map_metadata 1 -map_chapters 1 tape.mp4`
 - **Only DV devices are listed.** Webcams and other video sources are left out. A DV
   device is recognised by its FireWire AV/C bus, and if none is found, every device
   is listed.
@@ -353,7 +366,7 @@ Only a project file was added; no source file was modified.
 
 ## License
 
-WinDV 2 is released under the [MIT License](LICENSE).
+WinDV 3 is released under the [MIT License](LICENSE).
 
 The vendored base classes under `external/baseclasses/` are MIT licensed by Microsoft.
 doctest under `external/doctest/` is MIT licensed by Viktor Kirilov.

@@ -195,8 +195,12 @@ public static class Strings
         "FireWire でつないだビデオカメラから DV 映像を取り込み、テープに書き戻すこともできます。");
 
     public static string AboutVersion(string version, string bitness) => Pick(
-        $"WinDV {version} ({bitness}) by Makoto, 2026",
-        $"WinDV {version} ({bitness}) 作者: Makoto、2026 年");
+        $"WinDV {version} ({bitness}) by yuki-untitled, 2026",
+        $"WinDV {version} ({bitness}) 作者: yuki-untitled、2026 年");
+
+    public static string AboutDerivative => Pick(
+        "WinDV 3 is an unofficial derivative of WinDV 2 by Makoto, who neither made nor supports this version.",
+        "WinDV 3 は、Makoto さんの WinDV 2 をもとにした非公式な派生版です。この版は Makoto さんが作ったものではなく、サポートもしていません。");
 
     public static string AboutThanks => Pick(
         "With thanks to Petr Mourek, who wrote the original WinDV (2002-2003) and generously shared its source. " +

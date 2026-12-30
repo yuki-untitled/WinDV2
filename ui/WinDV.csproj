@@ -34,13 +34,13 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- Brace and naming rules from .editorconfig (IDE0011, IDE1006) fail the build. -->
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
-    <Version>2.6.0</Version>
-    <Product>WinDV</Product>
-    <Authors>Makoto</Authors>
-    <Company>Makoto</Company>
+    <Version>3.0.0</Version>
+    <Product>WinDV 3</Product>
+    <Authors>yuki-untitled</Authors>
+    <Company>yuki-untitled</Company>
     <Description>WinDV - DV capturing and recording</Description>
-    <Copyright>Copyright (c) 2026 Makoto. Original WinDV (c) 2002-2003 Petr Mourek.</Copyright>
-    <RepositoryUrl>https://github.com/mak0t0san/WinDV2</RepositoryUrl>
+    <Copyright>Copyright (c) 2026 yuki-untitled and Makoto. Original WinDV (c) 2002-2003 Petr Mourek.</Copyright>
+    <RepositoryUrl>https://github.com/yuki-untitled/WinDV2</RepositoryUrl>
   </PropertyGroup>
 
   <PropertyGroup>

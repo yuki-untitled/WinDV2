@@ -10,7 +10,7 @@ public static class InstallInfo
 {
     // installer/WinDV.iss [Setup] AppId. One id for both architectures.
     private const string UninstallKeyPath =
-        @"Software\Microsoft\Windows\CurrentVersion\Uninstall\{9D543489-B23F-4B57-ABCD-CA1B11302AF5}_is1";
+        @"Software\Microsoft\Windows\CurrentVersion\Uninstall\{F0FDC523-F2D0-46E1-934E-431747E776CF}_is1";
 
     /// <summary>
     /// Checks both the per-user key (the installer's default) and the machine-wide one
